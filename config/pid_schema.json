@@ -1,0 +1,189 @@
+{
+  "resample_target_ms": 250,
+  "max_forward_fill_seconds": 1.5,
+  "modules": {
+    "BECM": {
+      "full_name": "Battery Energy Control Module",
+      "can_bus": "HS-CAN2 / MS-CAN",
+      "pids": {
+        "V_CELL_MAX": {
+          "standard_name": "hv_cell_v_max",
+          "unit": "V",
+          "aliases": ["BECM.V_CELL_MAX", "V_CELL_MAX", "BECM.MAX_CELL_V", "Max Cell Voltage"],
+          "source_unit": "V",
+          "min_valid": 2.0,
+          "max_valid": 4.6,
+          "description": "Maximum individual lithium-ion cell voltage in pack"
+        },
+        "V_CELL_MIN": {
+          "standard_name": "hv_cell_v_min",
+          "unit": "V",
+          "aliases": ["BECM.V_CELL_MIN", "V_CELL_MIN", "BECM.MIN_CELL_V", "Min Cell Voltage"],
+          "source_unit": "V",
+          "min_valid": 2.0,
+          "max_valid": 4.6,
+          "description": "Minimum individual lithium-ion cell voltage in pack"
+        },
+        "VBAT": {
+          "standard_name": "hv_pack_v",
+          "unit": "V",
+          "aliases": ["BECM.VBAT", "VBAT", "BECM.HV_BAT_V", "BECM.PACK_VOLTAGE", "HV Voltage"],
+          "source_unit": "V",
+          "min_valid": 180.0,
+          "max_valid": 340.0,
+          "description": "Total high-voltage traction pack terminal voltage"
+        },
+        "IBAT": {
+          "standard_name": "hv_pack_current_a",
+          "unit": "A",
+          "aliases": ["BECM.IBAT", "IBAT", "BECM.HV_BAT_CUR", "BECM.PACK_CURRENT", "HV Current"],
+          "source_unit": "A",
+          "min_valid": -250.0,
+          "max_valid": 250.0,
+          "description": "High-voltage battery current (positive: discharge, negative: regen)"
+        },
+        "BAT_TEMP": {
+          "standard_name": "hv_pack_temp_c",
+          "unit": "degC",
+          "aliases": ["BECM.BAT_TEMP", "BAT_TEMP", "BECM.HV_TEMP_AVG", "BECM.TBAT", "Pack Temp"],
+          "source_unit": "degC",
+          "min_valid": -40.0,
+          "max_valid": 85.0,
+          "description": "Average traction battery core temperature"
+        },
+        "SOC": {
+          "standard_name": "hv_soc_pct",
+          "unit": "percent",
+          "aliases": ["BECM.SOC", "SOC", "BECM.STATE_OF_CHARGE", "Battery SOC"],
+          "source_unit": "percent",
+          "min_valid": 0.0,
+          "max_valid": 100.0,
+          "description": "High-voltage battery displayed state of charge"
+        },
+        "CONTACTOR_STAT": {
+          "standard_name": "hv_contactor_status",
+          "unit": "enum",
+          "aliases": ["BECM.CONTACTOR_STAT", "CONTACTOR_STAT", "BECM.SMR_STATE"],
+          "source_unit": "enum",
+          "min_valid": 0,
+          "max_valid": 3,
+          "description": "System Main Relay (SMR) / Contactor state (0=Open, 1=Precharge, 2=Closed, 3=Fault)"
+        }
+      }
+    },
+    "PCM": {
+      "full_name": "Powertrain Control Module",
+      "can_bus": "HS-CAN1",
+      "pids": {
+        "AAT": {
+          "standard_name": "ambient_temp_c",
+          "unit": "degC",
+          "aliases": ["PCM.AAT", "AAT", "PCM.AMB_TEMP", "Ambient Temp", "Outside Temp"],
+          "source_unit": "degC",
+          "min_valid": -40.0,
+          "max_valid": 65.0,
+          "description": "Ambient outside air temperature"
+        },
+        "RPM": {
+          "standard_name": "engine_rpm",
+          "unit": "rpm",
+          "aliases": ["PCM.RPM", "RPM", "PCM.ENG_RPM", "Engine Speed"],
+          "source_unit": "rpm",
+          "min_valid": 0.0,
+          "max_valid": 7500.0,
+          "description": "Internal combustion engine rotational speed"
+        },
+        "VS": {
+          "standard_name": "vehicle_speed_kmh",
+          "unit": "km/h",
+          "aliases": ["PCM.VS", "VS", "PCM.VSS", "Vehicle Speed"],
+          "source_unit": "km/h",
+          "min_valid": 0.0,
+          "max_valid": 220.0,
+          "description": "Vehicle ground speed"
+        },
+        "APP": {
+          "standard_name": "accel_pedal_pct",
+          "unit": "percent",
+          "aliases": ["PCM.APP", "APP", "PCM.ACCEL_POS", "Pedal Position"],
+          "source_unit": "percent",
+          "min_valid": 0.0,
+          "max_valid": 100.0,
+          "description": "Accelerator pedal position percentage"
+        },
+        "BPA": {
+          "standard_name": "brake_active",
+          "unit": "binary",
+          "aliases": ["PCM.BPA", "BPA", "PCM.BRAKE_STAT", "Brake Switch"],
+          "source_unit": "binary",
+          "min_valid": 0,
+          "max_valid": 1,
+          "description": "Brake pedal switch engagement flag"
+        }
+      }
+    },
+    "BCM": {
+      "full_name": "Body Control Module",
+      "can_bus": "HS-CAN3 / MS-CAN",
+      "pids": {
+        "BATT_V": {
+          "standard_name": "v_12v_battery",
+          "unit": "V",
+          "aliases": ["BCM.BATT_V", "BATT_V", "BCM.V_BATT_12V", "12V Battery Voltage", "BCM.VBAT12"],
+          "source_unit": "V",
+          "min_valid": 5.0,
+          "max_valid": 16.5,
+          "description": "12-volt low-voltage accessory/starter battery voltage"
+        },
+        "IGN_STATUS": {
+          "standard_name": "ignition_state",
+          "unit": "enum",
+          "aliases": ["BCM.IGN_STATUS", "IGN_STATUS", "BCM.PWR_MODE", "Power Mode"],
+          "source_unit": "enum",
+          "min_valid": 0,
+          "max_valid": 4,
+          "description": "Key switch state: 0=Off, 1=Accessory, 2=Run/Key-On, 3=Crank/Start, 4=Ready"
+        }
+      }
+    },
+    "DCDC": {
+      "full_name": "DC-DC Converter & Climate",
+      "can_bus": "HS-CAN2 / Climate",
+      "pids": {
+        "OUT_V": {
+          "standard_name": "dcdc_out_v",
+          "unit": "V",
+          "aliases": ["DCDC.OUT_V", "OUT_V", "APIM.DCDC_V", "DCDC Voltage"],
+          "source_unit": "V",
+          "min_valid": 0.0,
+          "max_valid": 16.5,
+          "description": "High-voltage to low-voltage DC-DC converter output voltage"
+        },
+        "OUT_CUR": {
+          "standard_name": "dcdc_out_current_a",
+          "unit": "A",
+          "aliases": ["DCDC.OUT_CUR", "OUT_CUR", "DCDC Current"],
+          "source_unit": "A",
+          "min_valid": 0.0,
+          "max_valid": 200.0,
+          "description": "DC-DC converter output current to 12V bus"
+        },
+        "CABIN_TEMP": {
+          "standard_name": "cabin_temp_c",
+          "unit": "degC",
+          "aliases": ["DATC.CABIN_TEMP", "HVAC.CABIN_TEMP", "CABIN_TEMP", "Cabin Temp"],
+          "source_unit": "degC",
+          "min_valid": -40.0,
+          "max_valid": 60.0,
+          "description": "Interior passenger cabin temperature"
+        }
+      }
+    }
+  },
+  "unit_conversions": {
+    "F_to_C": "lambda v: (v - 32.0) * 5.0 / 9.0",
+    "mph_to_kmh": "lambda v: v * 1.60934",
+    "mv_to_v": "lambda v: v / 1000.0"
+  }
+}
+

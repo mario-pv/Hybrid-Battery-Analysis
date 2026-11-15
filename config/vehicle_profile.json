@@ -1,0 +1,97 @@
+{
+  "vehicle": {
+    "make": "Ford",
+    "model": "Escape SE Hybrid",
+    "year": 2022,
+    "powertrain": "2.5L iVCT Atkinson-Cycle HEV (e-CVT)",
+    "architecture": "Power-Split Hybrid Electric Vehicle (FHEV)"
+  },
+  "high_voltage_battery": {
+    "chemistry": "Lithium-Ion (NMC / Graphite)",
+    "nominal_capacity_kwh": 1.1,
+    "nominal_voltage_v": 277.5,
+    "cell_count_series": 75,
+    "cell_count_parallel": 1,
+    "cell_limits": {
+      "nominal_v": 3.70,
+      "max_charge_v": 4.20,
+      "min_discharge_v": 2.80,
+      "typical_rest_v_min": 3.55,
+      "typical_rest_v_max": 3.85
+    },
+    "pack_voltage_limits": {
+      "max_v": 315.0,
+      "min_v": 210.0,
+      "nominal_v": 277.5
+    },
+    "cell_delta_mv_thresholds": {
+      "nominal_healthy": 20.0,
+      "advisory_limit": 40.0,
+      "fault_code_threshold": 60.0,
+      "critical_imbalance": 100.0
+    },
+    "temperature_limits_c": {
+      "severe_cold_soak": -10.0,
+      "cold_soak_threshold": 0.0,
+      "chilled_operating": 10.0,
+      "optimal_min": 15.0,
+      "optimal_max": 35.0,
+      "cooling_active": 38.0,
+      "overheat_warning": 48.0,
+      "critical_overheat": 58.0
+    },
+    "internal_resistance_mohm": {
+      "baseline_at_25c": 115.0,
+      "impedance_temp_coefficient": -0.035,
+      "expected_cold_soak_at_minus10c": 380.0,
+      "max_healthy_warm_mohm": 180.0,
+      "degraded_pack_threshold_mohm": 320.0
+    }
+  },
+  "low_voltage_battery": {
+    "chemistry": "12V Absorbed Glass Mat (AGM)",
+    "nominal_voltage_v": 12.6,
+    "healthy_open_circuit_min_v": 12.3,
+    "key_on_stability_floor_v": 11.5,
+    "brownout_critical_threshold_v": 10.5,
+    "dcdc_active_charging_min_v": 13.8,
+    "dcdc_active_charging_max_v": 14.8,
+    "max_acceptable_crank_dip_duration_s": 2.5
+  },
+  "diagnostic_dtcs": {
+    "P0A1F": {
+      "module": "BECM",
+      "description": "Battery Energy Control Module Internal Performance",
+      "often_spurious_if": "12V bus voltage dipped below 11.5V during key-on wake-up"
+    },
+    "P0B24": {
+      "module": "BECM",
+      "description": "Hybrid Battery Voltage Level Low",
+      "often_spurious_if": "Ambient temperature below -5C with normal cell delta under 30mV"
+    },
+    "P0A7F": {
+      "module": "BECM",
+      "description": "Hybrid Battery Pack Deterioration",
+      "confirmed_if": "Cell delta exceeds 60mV or internal resistance exceeds 350 mOhm at >15C"
+    },
+    "U0100": {
+      "module": "PCM/BCM",
+      "description": "Lost Communication With ECM/PCM",
+      "often_spurious_if": "12V transient brownout under 11.0V during cold boot"
+    },
+    "U0111": {
+      "module": "BCM",
+      "description": "Lost Communication With Battery Energy Control Module",
+      "often_spurious_if": "12V accessory drop before DC-DC activation"
+    }
+  },
+  "bulletins_and_recalls": [
+    {
+      "campaign_id": "Ford Recall 23S33",
+      "component": "BECM",
+      "symptom": "Engine stall / Stop Safely Now message triggered by transient BECM communication loss or false low-voltage flag",
+      "root_cause": "Firmware sensitivity to low 12V bus supply voltage during cold start"
+    }
+  ]
+}
+
