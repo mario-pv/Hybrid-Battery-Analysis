@@ -93,22 +93,42 @@ cd "Hybrid Battery Fault Isolator"
 pip install -r requirements.txt
 ```
 
-### 2. Run the End-to-End Demo
+### 2. Launch the FastAPI + React Frontend (Recommended)
+Starts the FastAPI backend and serves the interactive React single-page dashboard at `http://127.0.0.1:8000`:
+```bash
+python run_server.py
+```
+Open **[http://127.0.0.1:8000](http://127.0.0.1:8000)** in your browser.
+API Swagger documentation is available at **[http://127.0.0.1:8000/docs](http://127.0.0.1:8000/docs)**.
+
+### 3. Run the Command-Line Demo
 Executes simulation, raw FORScan CSV parsing, 250ms alignment, feature calculation, Parquet export, deterministic rule checks, and ML + SHAP diagnosis:
 ```bash
 python run_demo.py
 ```
 
-### 3. Launch the Interactive Dashboard
-Launch the Streamlit web dashboard to inspect time-series telemetry, toggle mock faults, and view live SHAP feature attributions:
+### 4. Alternative Streamlit Dashboard
 ```bash
 streamlit run src/dashboard/app.py
 ```
 
-### 4. Run the Test Suite
+### 5. Run the Automated Test Suite
 ```bash
 python -m pytest -v
 ```
+
+---
+
+## 💻 Frontend Options (FastAPI + React)
+
+- **Zero-Setup React Frontend:** Located at [`src/api/static/index.html`](file:///C:/Users/Mario/Desktop/Projects/Hybrid%20Battery%20Fault%20Isolator/src/api/static/index.html). It runs directly in the browser via CDN without requiring Node.js or npm.
+- **Standalone React + Vite Project:** Located in [`frontend/`](file:///C:/Users/Mario/Desktop/Projects/Hybrid%20Battery%20Fault%20Isolator/frontend). If you want to expand the frontend later using a full Node/Vite development server with Hot Module Reloading (HMR):
+  ```bash
+  cd frontend
+  npm install
+  npm run dev
+  ```
+  Requests to `/api/*` automatically proxy to the FastAPI backend at `http://127.0.0.1:8000`.
 
 ---
 
@@ -175,3 +195,4 @@ Hybrid Battery Fault Isolator/
 ├── pyproject.toml                 # Package definition
 └── README.md                      # Documentation
 ```
+
