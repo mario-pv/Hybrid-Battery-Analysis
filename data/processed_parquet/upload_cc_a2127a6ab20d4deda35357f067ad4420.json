@@ -1,0 +1,17 @@
+{
+  "session_id": "upload_cc_a2127a6ab20d4deda35357f067ad4420",
+  "created_at": "2026-11-24T20:59:20.726990+00:00",
+  "rows": 5597,
+  "duration_seconds": 1399.0,
+  "start_pack_temp_c": 3.0,
+  "end_pack_temp_c": 22.0,
+  "mean_ambient_temp_c": 2.7,
+  "min_12v_v": 12.7,
+  "max_cell_delta_mv": 280.0,
+  "avg_cell_delta_mv": 51.8,
+  "max_internal_resistance_mohm": 533.7,
+  "avg_internal_resistance_mohm": 216.1,
+  "flag_12v_brownout": false,
+  "flag_cell_imbalance": true,
+  "source_filename": "cc.csv"
+}

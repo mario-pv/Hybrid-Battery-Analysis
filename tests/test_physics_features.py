@@ -48,3 +48,16 @@ def test_drive_phase_classification():
     # Regen braking
     assert phases[3] == "REGEN_BRAKING"
 
+
+def test_drive_generator_pack_architecture_alignment():
+    """Verifies simulator aligns with Ford Escape 60-cell 222V architecture."""
+    from src.simulation.drive_generator import DriveGenerator
+    gen = DriveGenerator()
+    assert gen.nominal_pack_v == 222.0
+    assert gen.cell_count == 60
+
+    df = gen.generate_drive(duration_minutes=0.5, sample_hz=4.0)
+    # Cell voltage should be around 222 / 60 = ~3.7 V
+    assert 3.2 <= df["hv_cell_v_max"].mean() <= 4.2
+    assert 180.0 <= df["hv_pack_v"].mean() <= 260.0
+

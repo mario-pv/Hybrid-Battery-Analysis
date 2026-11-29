@@ -1,0 +1,17 @@
+{
+  "session_id": "upload_a1-nov24_8786e60955ae44c8a035d55f738636f9",
+  "created_at": "2026-11-24T20:56:04.722140+00:00",
+  "rows": 1645,
+  "duration_seconds": 411.0,
+  "start_pack_temp_c": 0.0,
+  "end_pack_temp_c": 8.0,
+  "mean_ambient_temp_c": -2.9,
+  "min_12v_v": 12.9,
+  "max_cell_delta_mv": 470.0,
+  "avg_cell_delta_mv": 173.6,
+  "max_internal_resistance_mohm": 461.2,
+  "avg_internal_resistance_mohm": 281.4,
+  "flag_12v_brownout": false,
+  "flag_cell_imbalance": true,
+  "source_filename": "a1-nov24.csv"
+}

@@ -1,9 +1,7 @@
-"""Realistic HEV Drive Log Generator (Stage 3 Simulation).
+"""Synthetic drive-cycle generator calibrated to the 2022 Ford Escape SE Hybrid.
 
-Synthesizes high-fidelity multi-module CAN time-series sensor data
-for the 2022 Ford Escape SE Hybrid (2.5L e-CVT, 1.1 kWh Li-ion pack, 12V AGM).
-Emulates real-world physics: electrochemical overpotential, thermal inertia,
-engine on/off cycling, regenerative braking, and CAN bus timing jitters.
+Simulates multi-module CAN telemetry including electrochemical overpotential,
+thermal warmup inertia, engine cycling, regen braking, and CAN timing jitter.
 """
 
 from __future__ import annotations
@@ -23,9 +21,10 @@ class DriveGenerator:
 
     def __init__(self, vehicle_profile: Optional[Dict[str, Any]] = None):
         self.profile = vehicle_profile or {}
-        self.nominal_pack_v = 277.5
-        self.nominal_cell_v = 3.70
-        self.cell_count = 75
+        hv_limits = self.profile.get("high_voltage_battery", {})
+        self.nominal_pack_v = float(hv_limits.get("nominal_voltage_v", 222.0))
+        self.nominal_cell_v = float(hv_limits.get("cell_limits", {}).get("nominal_v", 3.70))
+        self.cell_count = int(hv_limits.get("cell_count_series", 60))
 
     def generate_drive(
         self,
@@ -166,7 +165,7 @@ class DriveGenerator:
         voc_pack = self.nominal_pack_v + np.sin(timestamps * 0.001) * 3.0
         pack_v = voc_pack - (hv_current_a * r_int_ohm)
 
-        # Individual cell voltages (75 cells in series)
+        # Individual cell voltages (60 cells in series)
         # Healthy pack: cells are balanced within 10-18 mV
         base_cell_v = pack_v / self.cell_count
         healthy_cell_spread = 0.012  # 12 mV spread
@@ -209,7 +208,8 @@ class DriveGenerator:
                 v_12v[i] = dcdc_v[i] - 0.05
 
         # SOC calculation
-        soc_pct = initial_soc_pct - (np.cumsum(hv_current_a * dt) / (1.1 * 1000.0 / 277.5 * 3600.0)) * 100.0
+        pack_capacity_ah = (1.1 * 1000.0) / self.nominal_pack_v
+        soc_pct = initial_soc_pct - (np.cumsum(hv_current_a * dt) / (pack_capacity_ah * 3600.0)) * 100.0
         soc_pct = np.clip(soc_pct, 40.0, 75.0)
 
         df = pd.DataFrame({
@@ -271,7 +271,6 @@ class DriveGenerator:
             "dcdc_out_current_a": ("DCDC.OUT_CUR", "(A)"),
         }
 
-        # Filter cols present
         present_cols = [c for c in col_mapping.keys() if c in df.columns]
         headers_line1 = [col_mapping[c][0] for c in present_cols]
         headers_line2 = [col_mapping[c][1] for c in present_cols]

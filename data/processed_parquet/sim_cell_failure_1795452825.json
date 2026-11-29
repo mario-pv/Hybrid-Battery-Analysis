@@ -1,0 +1,16 @@
+{
+  "session_id": "sim_cell_failure_1795452825",
+  "created_at": "2026-11-23T16:53:45.543974+00:00",
+  "rows": 4801,
+  "duration_seconds": 1200.0,
+  "start_pack_temp_c": 18.0,
+  "end_pack_temp_c": 19.2,
+  "mean_ambient_temp_c": 18.0,
+  "min_12v_v": 11.97,
+  "max_cell_delta_mv": 153.7,
+  "avg_cell_delta_mv": 88.2,
+  "max_internal_resistance_mohm": 118.1,
+  "avg_internal_resistance_mohm": 116.9,
+  "flag_12v_brownout": false,
+  "flag_cell_imbalance": true
+}

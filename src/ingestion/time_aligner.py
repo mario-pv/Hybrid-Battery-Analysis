@@ -1,8 +1,8 @@
-"""Time-Grid Aligner & Resampler (Stage 3).
+"""Time-grid aligner and resampler.
 
-Resamples staggered millisecond CAN module updates onto a uniform 250 ms (4 Hz)
-clock grid using bounded forward-filling (up to 1.5 seconds) so that every single
-timestamp row has an aligned, complete set of readings across all 4 core modules.
+Resamples asynchronous CAN module updates onto a uniform 250 ms (4 Hz) grid
+with a strict bounded forward-fill (default 1.0s, capped at 1.5s) so USB polling
+gaps don't stretch transient current spikes.
 """
 
 from __future__ import annotations
@@ -17,16 +17,21 @@ logger = logging.getLogger(__name__)
 
 
 class TimeGridAligner:
-    """Aligns multi-module vehicle time-series to a uniform clock grid."""
+    """Aligns multi-module vehicle time-series to a uniform clock grid with strict forward-fill bounds."""
 
     def __init__(
         self,
-        grid_step_s: float = 0.250,  # 250 ms (4 Hz)
-        max_ffill_seconds: float = 1.5,  # Maximum forward-fill duration
+        grid_step_s: float = 0.250,
+        max_ffill_seconds: float = 1.0,
+        max_forward_fill_seconds: Optional[float] = None,
     ):
+        if max_forward_fill_seconds is not None:
+            max_ffill_seconds = max_forward_fill_seconds
+        # Cap forward-fill at 1.5s so OBD polling stutters don't turn brief current spikes into sustained loads
         self.grid_step_s = grid_step_s
-        self.max_ffill_seconds = max_ffill_seconds
-        self.ffill_limit = int(np.round(max_ffill_seconds / grid_step_s))
+        self.max_ffill_seconds = min(1.5, float(max_ffill_seconds))
+        self.max_forward_fill_seconds = self.max_ffill_seconds
+        self.ffill_limit = int(np.round(self.max_ffill_seconds / grid_step_s))
 
     def align(self, df: pd.DataFrame, time_col: str = "timestamp_s") -> pd.DataFrame:
         """Resamples and aligns the input DataFrame onto the uniform time grid.
@@ -44,47 +49,61 @@ class TimeGridAligner:
         if time_col not in df.columns:
             raise KeyError(f"Timestamp column '{time_col}' missing from DataFrame")
 
-        # Sort and drop exact duplicate timestamps
-        work_df = df.sort_values(time_col).drop_duplicates(subset=[time_col]).copy()
+        # Deduplicate per PID below: modules can update complementary columns
+        # at the exact same timestamp without either observation being redundant.
+        work_df = df.sort_values(time_col, kind="stable").copy()
+        work_df[time_col] = pd.to_numeric(work_df[time_col], errors="raise").astype(float)
+        if not np.isfinite(work_df[time_col]).all():
+            raise ValueError("Timestamps must be finite")
 
-        # Build target uniform grid
         t_min = np.floor(work_df[time_col].min() / self.grid_step_s) * self.grid_step_s
         t_max = np.ceil(work_df[time_col].max() / self.grid_step_s) * self.grid_step_s
-        
-        # Target grid points
+
         num_steps = int(np.round((t_max - t_min) / self.grid_step_s)) + 1
         target_grid = np.linspace(t_min, t_max, num_steps)
         target_grid = np.round(target_grid, 3)
 
-        # Merge onto grid using merge_asof or reindex
-        # Map original timestamps to nearest grid slot or merge
-        grid_df = pd.DataFrame({time_col: target_grid})
+        aligned = pd.DataFrame({time_col: target_grid})
 
-        # Use merge_asof with backward tolerance to attach the closest recent measurement
-        # within max_ffill_seconds
-        merged = pd.merge_asof(
-            grid_df,
-            work_df,
-            on=time_col,
-            direction="backward",
-            tolerance=self.max_ffill_seconds,
-        )
+        # Align each PID independently so a dropout in one module doesn't mask fresh frames from others
+        source_suffix = "_source_timestamp_s"
+        feature_cols = [c for c in work_df.columns if c != time_col and not c.endswith(source_suffix)]
+        for c in feature_cols:
+            source_col = c + source_suffix
+            cols = [time_col, c] + ([source_col] if source_col in work_df.columns else [])
+            col_series = work_df[cols].dropna(subset=[c]).copy()
+            if source_col not in col_series.columns:
+                col_series[source_col] = col_series[time_col]
+            col_series = col_series.drop_duplicates(subset=[time_col], keep="last")
+            if col_series.empty:
+                aligned[c] = np.nan
+                aligned[source_col] = np.nan
+                continue
 
-        # For any remaining minor gaps within the limit, apply bounded forward fill
-        feature_cols = [c for c in merged.columns if c != time_col]
-        merged[feature_cols] = merged[feature_cols].ffill(limit=self.ffill_limit)
+            # Keep the original observation timestamp alongside every held PID.
+            # Re-aligning a frame must not make old held readings look fresh.
+            m = pd.merge_asof(
+                aligned[[time_col]],
+                col_series,
+                on=time_col,
+                direction="backward",
+                tolerance=self.max_forward_fill_seconds,
+            )
+            age = m[time_col] - m[source_col]
+            valid_age = age.between(0.0, self.max_forward_fill_seconds)
+            aligned[c] = m[c].where(valid_age)
+            aligned[source_col] = m[source_col].where(valid_age & m[c].notna())
 
         logger.debug(
-            "Aligned %d raw rows into %d uniform grid rows (step=%.3fs, ffill_limit=%d)",
+            "Aligned %d raw rows into %d uniform grid rows (step=%.3fs, max_ffill=%.2fs)",
             len(df),
-            len(merged),
+            len(aligned),
             self.grid_step_s,
-            self.ffill_limit,
+            self.max_forward_fill_seconds,
         )
 
-        return merged
+        return aligned
 
 
-# Stage 3 naming compatibility
 Resampler = TimeGridAligner
 

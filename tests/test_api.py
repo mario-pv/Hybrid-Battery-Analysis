@@ -57,7 +57,32 @@ def test_api_simulate_and_diagnose():
     assert "probability_breakdown" in d_data
 
 
-def test_frontend_root_served():
+def test_api_upload_integer_second_timestamps():
+    """A whole-second CSV must reach diagnosis rather than returning alignment HTTP 422."""
+    csv_data = (
+        "Time(s);V_BATT_BCM(V);BAT_PACK_VOLT(V);BATCURBECM(A);"
+        "HEV_BAT_VAR_V(V);H_BATT_TEMP(°C);AAT(°C);VSS(km/h)\n"
+        "0;12.6;222;0;0.02;22;22;0\n"
+        "1;14.1;221;10;0.02;22;22;0\n"
+        "2;14.2;222;0;0.02;22;22;0\n"
+    ).encode("utf-8")
+    response = client.post(
+        "/api/upload",
+        files={"file": ("integer_seconds.csv", csv_data, "text/csv")},
+    )
+    assert response.status_code == 200, response.text
+    result = response.json()
+    assert result["status"] == "success"
+    assert result["rows"] == 9
+    assert result["diagnosis"]["shap_attribution"]
+    telemetry = client.get(f"/api/telemetry/{result['session_id']}")
+    assert telemetry.status_code == 200
+    assert telemetry.json()["total_points"] == 9
+
+
+def test_api_root():
     res = client.get("/")
     assert res.status_code == 200
-    assert "Hybrid Battery Fault Isolator" in res.text
+    data = res.json()
+    assert "Hybrid Battery Fault Isolator" in data["service"]
+    assert data["docs"] == "/docs"

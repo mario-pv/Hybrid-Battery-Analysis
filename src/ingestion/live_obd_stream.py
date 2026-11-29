@@ -1,10 +1,7 @@
-"""Live USB-to-OBD2 Poller and Stream Interface (Stage 1 USB Mode).
+"""Live USB-to-OBD2 stream interface and mock hardware poller.
 
-Provides an asynchronous/streaming interface for USB-to-OBD2 adapters
-(e.g., OBDLink EX, vLinker FS, ELM327) on the Ford HS-CAN and MS-CAN buses.
-Optimized for 4 core modules (~16 PIDs) to preserve a 3-5 Hz sample rate
-without excessive CAN header switching overhead.
-Includes MockOBDStream for hardware-in-the-loop simulation and development.
+Polls 4 core Ford HS-CAN/MS-CAN modules (~16 PIDs) over USB adapters
+(OBDLink EX, vLinker FS, ELM327) to maintain a 3-5 Hz sample rate.
 """
 
 from __future__ import annotations
@@ -85,9 +82,7 @@ class LiveOBDStream:
 
             start_time = time.time()
             while self._running:
-                # Optimized round-robin query across 4 modules
                 t_now = time.time() - start_time
-                # Example frame structure
                 frame = {
                     "timestamp_s": round(t_now, 3),
                     "v_12v_battery": 12.4,
@@ -116,21 +111,17 @@ class LiveOBDStream:
 
         while self._running:
             t_now = time.time() - start_time
-            # Synthetic cold start + acceleration profile
             if t_now < 4.0:
-                # Key on, wake up transient
                 v_12v = 11.2 if t_now < 2.5 else 14.1
                 hv_current = 2.0
                 speed = 0.0
                 rpm = 0.0
             elif t_now < 15.0:
-                # EV Accel
                 v_12v = 14.2
                 hv_current = 45.0 + (t_now - 4.0) * 4.0
                 speed = (t_now - 4.0) * 4.5
                 rpm = 0.0 if speed < 30.0 else 1400.0
             else:
-                # Cruise / Regen
                 v_12v = 14.2
                 hv_current = -15.0 if int(t_now) % 6 > 3 else 18.0
                 speed = 55.0
@@ -159,6 +150,5 @@ class LiveOBDStream:
             time.sleep(0.25)
 
 
-# Stage 1 naming compatibility
 UsbPoller = LiveOBDStream
 

@@ -9,8 +9,8 @@
   "high_voltage_battery": {
     "chemistry": "Lithium-Ion (NMC / Graphite)",
     "nominal_capacity_kwh": 1.1,
-    "nominal_voltage_v": 277.5,
-    "cell_count_series": 75,
+    "nominal_voltage_v": 222.0,
+    "cell_count_series": 60,
     "cell_count_parallel": 1,
     "cell_limits": {
       "nominal_v": 3.70,
@@ -20,15 +20,34 @@
       "typical_rest_v_max": 3.85
     },
     "pack_voltage_limits": {
-      "max_v": 315.0,
-      "min_v": 210.0,
-      "nominal_v": 277.5
+      "max_v": 255.0,
+      "min_v": 170.0,
+      "nominal_v": 222.0
     },
     "cell_delta_mv_thresholds": {
       "nominal_healthy": 20.0,
       "advisory_limit": 40.0,
       "fault_code_threshold": 60.0,
       "critical_imbalance": 100.0
+    },
+    "severity_policy": {
+      "rest_current_a": 5.0,
+      "startup_window_s": 15.0,
+      "startup_min_samples": 3,
+      "startup_min_duration_s": 1.0,
+      "startup_delta_mv": 60.0,
+      "session_median_delta_mv": 100.0,
+      "sliding_scale_mv_per_a": 2.5,
+      "warm_persistence_s": 10.0,
+      "warm_min_samples": 5,
+      "max_evidence_gap_s": 1.5,
+      "excess_episode_gap_s": 0.5,
+      "warning_long_episode_s": 30.0,
+      "warning_short_episode_s": 10.0,
+      "warning_short_episode_count": 3,
+      "cold_severe_delta_mv": 140.0,
+      "cold_severe_full_temp_c": 8.0,
+      "sustained_min_duration_s": 60.0
     },
     "temperature_limits_c": {
       "severe_cold_soak": -10.0,
@@ -94,4 +113,3 @@
     }
   ]
 }
-

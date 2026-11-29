@@ -18,25 +18,43 @@
         "V_CELL_MIN": {
           "standard_name": "hv_cell_v_min",
           "unit": "V",
-          "aliases": ["BECM.V_CELL_MIN", "V_CELL_MIN", "BECM.MIN_CELL_V", "Min Cell Voltage"],
+          "aliases": ["BECM.V_CELL_MIN", "V_CELL_MIN", "BECM.MIN_CELL_V", "Min Cell Voltage", "HEV_BAT_MIN_V", "BECM.HEV_BAT_MIN_V"],
           "source_unit": "V",
           "min_valid": 2.0,
           "max_valid": 4.6,
           "description": "Minimum individual lithium-ion cell voltage in pack"
         },
+        "HEV_BAT_AVG_V": {
+          "standard_name": "hv_cell_v_avg",
+          "unit": "V",
+          "aliases": ["BECM.HEV_BAT_AVG_V", "HEV_BAT_AVG_V", "Average Battery Module Voltage"],
+          "source_unit": "V",
+          "min_valid": 2.0,
+          "max_valid": 4.6,
+          "description": "Average individual lithium-ion cell/module voltage in pack"
+        },
+        "HEV_BAT_VAR_V": {
+          "standard_name": "hv_cell_delta_v",
+          "unit": "V",
+          "aliases": ["BECM.HEV_BAT_VAR_V", "HEV_BAT_VAR_V", "Cell Voltage Variation"],
+          "source_unit": "V",
+          "min_valid": 0.0,
+          "max_valid": 5.0,
+          "description": "BECM-reported voltage variation across battery cells/modules"
+        },
         "VBAT": {
           "standard_name": "hv_pack_v",
           "unit": "V",
-          "aliases": ["BECM.VBAT", "VBAT", "BECM.HV_BAT_V", "BECM.PACK_VOLTAGE", "HV Voltage"],
+          "aliases": ["BECM.VBAT", "VBAT", "BECM.HV_BAT_V", "BECM.PACK_VOLTAGE", "HV Voltage", "BAT_PACK_VOLT", "BECM.BAT_PACK_VOLT"],
           "source_unit": "V",
-          "min_valid": 180.0,
+          "min_valid": 150.0,
           "max_valid": 340.0,
           "description": "Total high-voltage traction pack terminal voltage"
         },
         "IBAT": {
           "standard_name": "hv_pack_current_a",
           "unit": "A",
-          "aliases": ["BECM.IBAT", "IBAT", "BECM.HV_BAT_CUR", "BECM.PACK_CURRENT", "HV Current"],
+          "aliases": ["BECM.IBAT", "IBAT", "BECM.HV_BAT_CUR", "BECM.PACK_CURRENT", "HV Current", "BATCURBECM", "BECM.BATCURBECM"],
           "source_unit": "A",
           "min_valid": -250.0,
           "max_valid": 250.0,
@@ -45,16 +63,52 @@
         "BAT_TEMP": {
           "standard_name": "hv_pack_temp_c",
           "unit": "degC",
-          "aliases": ["BECM.BAT_TEMP", "BAT_TEMP", "BECM.HV_TEMP_AVG", "BECM.TBAT", "Pack Temp"],
+          "aliases": ["BECM.BAT_TEMP", "BAT_TEMP", "BECM.HV_TEMP_AVG", "BECM.TBAT", "Pack Temp", "H_BATT_TEMP", "BECM.H_BATT_TEMP"],
           "source_unit": "degC",
           "min_valid": -40.0,
           "max_valid": 85.0,
           "description": "Average traction battery core temperature"
         },
+        "DELTA_ECU_TEMP": {
+          "standard_name": "hv_pack_temp_delta_c",
+          "unit": "degC",
+          "aliases": ["BECM.DELTA_ECU_TEMP", "DELTA_ECU_TEMP"],
+          "source_unit": "degC",
+          "min_valid": -40.0,
+          "max_valid": 85.0,
+          "description": "Delta module temperature across HV pack sensors"
+        },
+        "MINTEMPBECM": {
+          "standard_name": "hv_pack_temp_min_c",
+          "unit": "degC",
+          "aliases": ["BECM.MINTEMPBECM", "MINTEMPBECM"],
+          "source_unit": "degC",
+          "min_valid": -40.0,
+          "max_valid": 85.0,
+          "description": "Minimum HV battery pack temperature sensor reading"
+        },
+        "MAXTEMPBECM": {
+          "standard_name": "hv_pack_temp_max_c",
+          "unit": "degC",
+          "aliases": ["BECM.MAXTEMPBECM", "MAXTEMPBECM"],
+          "source_unit": "degC",
+          "min_valid": -40.0,
+          "max_valid": 85.0,
+          "description": "Maximum HV battery pack temperature sensor reading"
+        },
+        "DISCHARGELIM": {
+          "standard_name": "hv_discharge_limit_kw",
+          "unit": "kW",
+          "aliases": ["BECM.DISCHARGELIM", "DISCHARGELIM"],
+          "source_unit": "kW",
+          "min_valid": 0.0,
+          "max_valid": 100.0,
+          "description": "Hybrid/EV battery discharge power limit"
+        },
         "SOC": {
           "standard_name": "hv_soc_pct",
           "unit": "percent",
-          "aliases": ["BECM.SOC", "SOC", "BECM.STATE_OF_CHARGE", "Battery SOC"],
+          "aliases": ["BECM.SOC", "SOC", "BECM.STATE_OF_CHARGE", "Battery SOC", "BATT_CHAR [SOC]", "BATT_CHAR", "BECM.BATT_CHAR [SOC]"],
           "source_unit": "percent",
           "min_valid": 0.0,
           "max_valid": 100.0,
@@ -68,6 +122,14 @@
           "min_valid": 0,
           "max_valid": 3,
           "description": "System Main Relay (SMR) / Contactor state (0=Open, 1=Precharge, 2=Closed, 3=Fault)"
+        },
+        "POWRPCK_STATE": {
+          "standard_name": "powerpack_state",
+          "unit": "string",
+          "data_type": "string",
+          "aliases": ["BECM.POWRPCK_STATE", "POWRPCK_STATE"],
+          "source_unit": "string",
+          "description": "Power Pack availability state string (KOEO, Crank, KOER)"
         }
       }
     },
@@ -84,6 +146,15 @@
           "max_valid": 65.0,
           "description": "Ambient outside air temperature"
         },
+        "ECT": {
+          "standard_name": "engine_coolant_temp_c",
+          "unit": "degC",
+          "aliases": ["PCM.ECT", "ECT", "BECM.ECT"],
+          "source_unit": "degC",
+          "min_valid": -40.0,
+          "max_valid": 140.0,
+          "description": "Engine coolant temperature"
+        },
         "RPM": {
           "standard_name": "engine_rpm",
           "unit": "rpm",
@@ -96,7 +167,7 @@
         "VS": {
           "standard_name": "vehicle_speed_kmh",
           "unit": "km/h",
-          "aliases": ["PCM.VS", "VS", "PCM.VSS", "Vehicle Speed"],
+          "aliases": ["PCM.VS", "VS", "PCM.VSS", "VSS", "Vehicle Speed"],
           "source_unit": "km/h",
           "min_valid": 0.0,
           "max_valid": 220.0,
@@ -129,11 +200,38 @@
         "BATT_V": {
           "standard_name": "v_12v_battery",
           "unit": "V",
-          "aliases": ["BCM.BATT_V", "BATT_V", "BCM.V_BATT_12V", "12V Battery Voltage", "BCM.VBAT12"],
+          "aliases": ["BCM.BATT_V", "BATT_V", "BCM.V_BATT_12V", "12V Battery Voltage", "BCM.VBAT12", "V_BATT_BCM", "BdyCM.V_BATT_BCM"],
           "source_unit": "V",
           "min_valid": 5.0,
           "max_valid": 16.5,
           "description": "12-volt low-voltage accessory/starter battery voltage"
+        },
+        "BAT_ST_CHRG": {
+          "standard_name": "lv_soc_pct",
+          "unit": "percent",
+          "aliases": ["BCM.BAT_ST_CHRG", "BdyCM.BAT_ST_CHRG", "BAT_ST_CHRG"],
+          "source_unit": "percent",
+          "min_valid": 0.0,
+          "max_valid": 100.0,
+          "description": "12V vehicle battery state of charge"
+        },
+        "BAT_CURRENT": {
+          "standard_name": "lv_current_a",
+          "unit": "A",
+          "aliases": ["BCM.BAT_CURRENT", "BdyCM.BAT_CURRENT", "BAT_CURRENT"],
+          "source_unit": "A",
+          "min_valid": -250.0,
+          "max_valid": 250.0,
+          "description": "12V vehicle battery current"
+        },
+        "VPWR": {
+          "standard_name": "vpwr_v",
+          "unit": "V",
+          "aliases": ["BCM.VPWR", "PCM.VPWR", "BECM.VPWR", "VPWR"],
+          "source_unit": "V",
+          "min_valid": 5.0,
+          "max_valid": 16.5,
+          "description": "Control module supply voltage"
         },
         "IGN_STATUS": {
           "standard_name": "ignition_state",
@@ -159,19 +257,45 @@
           "max_valid": 16.5,
           "description": "High-voltage to low-voltage DC-DC converter output voltage"
         },
+        "LoVoltSet": {
+          "standard_name": "dcdc_setpoint_v",
+          "unit": "V",
+          "aliases": ["DCDC.LoVoltSet", "LoVoltSet"],
+          "source_unit": "V",
+          "min_valid": 0.0,
+          "max_valid": 16.5,
+          "description": "DC/DC low-voltage commanded setpoint"
+        },
         "OUT_CUR": {
           "standard_name": "dcdc_out_current_a",
           "unit": "A",
-          "aliases": ["DCDC.OUT_CUR", "OUT_CUR", "DCDC Current"],
+          "aliases": ["DCDC.OUT_CUR", "OUT_CUR", "DCDC Current", "ConvLoCurre", "DCDC.ConvLoCurre"],
           "source_unit": "A",
           "min_valid": 0.0,
           "max_valid": 200.0,
-          "description": "DC-DC converter output current to 12V bus"
+          "description": "DC-DC converter low-voltage output current to 12V bus"
+        },
+        "EnableStat": {
+          "standard_name": "dcdc_enable_stat",
+          "unit": "string",
+          "data_type": "string",
+          "aliases": ["DCDC.EnableStat", "EnableStat"],
+          "source_unit": "string",
+          "description": "DC-DC converter enable status (Enable / Disable)"
+        },
+        "INT_TEMP": {
+          "standard_name": "dcdc_internal_temp_c",
+          "unit": "degC",
+          "aliases": ["DCDC.INT_TEMP", "INT_TEMP"],
+          "source_unit": "degC",
+          "min_valid": -40.0,
+          "max_valid": 125.0,
+          "description": "DC-DC converter internal measured temperature"
         },
         "CABIN_TEMP": {
           "standard_name": "cabin_temp_c",
           "unit": "degC",
-          "aliases": ["DATC.CABIN_TEMP", "HVAC.CABIN_TEMP", "CABIN_TEMP", "Cabin Temp"],
+          "aliases": ["DATC.CABIN_TEMP", "HVAC.CABIN_TEMP", "CABIN_TEMP", "Cabin Temp", "INCAR_TEMP", "DCDC.INCAR_TEMP"],
           "source_unit": "degC",
           "min_valid": -40.0,
           "max_valid": 60.0,
@@ -186,4 +310,3 @@
     "mv_to_v": "lambda v: v / 1000.0"
   }
 }
-

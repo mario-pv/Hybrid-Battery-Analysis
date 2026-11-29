@@ -1,0 +1,279 @@
+===OBD2_PCM DTC None===
+Successful DTC reading, no error codes found
+
+Module: On Board Diagnostic II (PCM)
+
+===END OBD2_PCM DTC None===
+
+===SOBDMC DTC None===
+Successful DTC reading, no error codes found
+
+Module: Secondary OBD Control Module C
+
+===END SOBDMC DTC None===
+
+===BECM DTC P0B24:00-AC===
+Code: P0B24 - Hybrid/EV Battery 'A' Voltage Unstable
+
+Status (-AC):
+ - DTC Maturing - Intermittent at Time of Request
+ - Malfunction Indicator Lamp is On for this DTC
+
+Module: Battery Energy Control Module
+
+ Freeze Frame  #1:
+-EVENT_TIME: 128068517 s (Mon Nov 23 03:29:33 2026) - Event time
+-TOTAL_DISTANCE: 317222 km - Total Distance
+-MODULE_VOLTAGE: 12.5 V - Control Module Voltage
+-BAT_COOL_INLETTEMP:  °C - Hybrid/EV Battery Coolant Inlet Temperature
+-POWRPCK_STATE:   - Power Pack State
+-POWRPCK_STATE: Like KOER - Power Pack Available  - Power Pack State
+-VSS: 0.0 km/h - Vehicle Speed
+-RPM: 0 1/min - Engine Revolutions Per Minute
+-BATCURBECM: 0.72 A - Hybrid Battery Current
+-LEAK_RES_OVERALL:  Ω - Leakage Resistance (Overall)
+-H_BATT_CHAR: 11.33 % - Hybrid Battery State of Charge
+-BATT_CHAR [SOC]: 11.33 % - Battery Pack State of Charge (SOC)
+-VPWR: 12.53 V - Control Module Voltage
+-H_BATT_TEMP: 20 °C - Hybrid Battery Temperature
+-HVBAT_V: 211.68 V - High Voltage Battery Voltage
+-BAT_PACK_VOLT: 211.68 V - Hybrid Battery Pack Voltage
+-HEVVARCHAR:  % - Hybrid Battery Variation in State of Charge Between Battery Modules
+-HEV_BAT_AVG_V: 3.54 V - Hybrid Battery - Average Battery Module Voltage
+-HEV_BAT_MIN_V: 3.47 V - Hybrid Battery - Minimum Battery Module Voltage
+-HEV_BAT_VAR_V: 0.10 V - Hybrid Battery - Variation In Voltage Measurement Between Battery Modules
+-BATTAGEBECM:    - Battery Age in Months
+-PUTMR:  min - Time Since Module (ECU) Power Up Or Reset
+-HGH_FUSE_IP_STS:   - High Voltage Fuse Input Status
+-FUCUTOFFINP: Enabled  - Fuel Cutoff Input Status
+-DISCONINP:   - Service Disconnect Input Status
+-CONREQCOM: Closed  - Vehicle Contactor Request Command
+-CONENASTAT:   - Contactor System Enable Fault Status
+-CONENAIND:   - Contactor System Enable Output Indicated
+-CONENADEM:   - Contactor System Enable Output Demanded
+-SYS_ENB_IP_STS:   - Contactor System Enable Input Status
+-VLTG_FLT_STUS:   - Contactor Voltage Fault Status
+-BAT_PWROF_STUS:   - Battery Power Off Status
+-BATT_STE_CMND:   - Battery Contactor State Command
+-MAINCONDEM: Closed  - Main Positive Contactor Output Demanded
+-MAINCONFLT: No Fault  - Main Positive Contactor Fault Status
+-MAINCONIND:   - Main Positive Contactor Output Indicated
+-MAINCONINP: Closed  - Main Positive Contactor Input Status
+-NEGCONDEM:   - Negative Contactor Output Demanded
+-NEGCONFAULT: No Fault  - Negative Contactor Fault Status
+-NEGCONIND:   - Negative Contactor Output Indicated
+-NEGCONINP: Closed  - Negative Contactor Input Status
+-NEGVOLTSTAT: No Fault  - Negative Contactor Voltage Sensor Fault Status
+-POSVOLTSTAT:   - Positive Contactor Voltage Sensor Fault Status
+-POWSUSTINP:   - Vehicle Power Sustain Input Status
+-PRE_CON_DEM: Open  - Precharge Contactor Output Demanded
+-PRECONIND: Open  - Precharge Contactor Output Indicated
+-PRECHR_FLT_STS:   - Precharge Contactor Fault Status
+-PRECHR_IP_STUS:   - Precharge Contactor Input Status
+-SHUTDOADEM:   - Rapid Shutdown 'A' Demanded
+-SHUTDOAIND:   - Rapid Shutdown 'A' Indicated
+-SHUTDOBDEM:   - Rapid Shutdown 'B' Demanded
+-SHUTDOBIND:   - Rapid Shutdown 'B' Indicated
+-VOLTINTINP: Closed  - High Voltage Interlock Input Status
+-NEG_VOLT_STAT:   - Negative Contactor Voltage Sensor Fault Status
+-NEG_CON_INP:   - Negative Contactor Input Status
+-NEG_CON_FAULT:   - Negative Contactor Fault Status
+-NEG_CON_DEM:   - Negative Contactor Output Demanded
+-MAIN_CON_INP:   - Main Positive Contactor Input Status
+-MAIN_CON_FAULT:   - Main Positive Contactor Fault Status
+-MAIN_CON_DEM:   - Main Positive Contactor Output Demanded
+-CON_REQ_COM:   - Vehicle Contactor Request Command
+-CON_ENA_IND:   - Contactor System Enable Output Indicated
+-POS_VOLT_STAT:   - Positive Contactor Voltage Sensor Fault Status
+-PRE_CON_DEM:   - Precharge Contactor Output Demanded
+-SHUTDO_A_DEM:   - Rapid Shutdown 'A' Demanded
+-VOLT_INT_INP:   - High Voltage Interlock Input Status
+-POWER_SUST_INP:   - Vehicle Power Sustain Input Status
+-NEG_CON_IND:   - Negative Contactor Output Indicated
+-MAIN_CON_IND:   - Main Positive Contactor Output Indicated
+-FUEL_CUTOFF-INP:   - Fuel Cutoff Input Status
+-CON_ENA_DEM:   - Contactor System Enable Output Demanded
+-PRE_CON_IND:   - Precharge Contactor Output Indicated
+-SHUTDO_B_DEM:   - Rapid Shutdown 'B' Demanded
+-IFC:    - Internal Module Fail Code
+-HVBAT_LT_CO:  A·h - Hybrid/EV Battery Pack Lifetime Charge Out (Throughput)
+-MIN_ECU_TEMP:  °C - Minimum Module Temperature
+-DELTA_ECU_TEMP: 2 °C - Delta Module Temperature
+===END BECM DTC P0B24:00-AC===
+
+===PCM DTC None===
+Successful DTC reading, no error codes found
+
+Module: Powertrain Control Module
+
+===END PCM DTC None===
+
+===APIM DTC None===
+Successful DTC reading, no error codes found
+
+Module: Accessory Protocol Interface Module
+
+===END APIM DTC None===
+
+===ACCM DTC None===
+Successful DTC reading, no error codes found
+
+Module: Air Conditioning Control Module
+
+===END ACCM DTC None===
+
+===PACM DTC None===
+Successful DTC reading, no error codes found
+
+Module: Pedestrian Alert Control Module
+
+===END PACM DTC None===
+
+===DCDC DTC None===
+Successful DTC reading, no error codes found
+
+Module: DC to DC Converter Control Module
+
+===END DCDC DTC None===
+
+===BdyCM DTC B1218:00-0A===
+Code: B1218 - Transmitter Identification Code
+
+Status (-0A):
+ - DTC Present at Time of Request
+ - Malfunction Indicator Lamp is Off for this DTC
+
+Module: Body Control Module
+
+===END BdyCM DTC B1218:00-0A===
+
+===BECMB DTC None===
+Successful DTC reading, no error codes found
+
+Module: Battery Energy Control Module B
+
+===END BECMB DTC None===
+
+===AWD DTC None===
+Successful DTC reading, no error codes found
+
+Module: All Wheel Drive Module
+
+===END AWD DTC None===
+
+===BCMC DTC None===
+Successful DTC reading, no error codes found
+
+Module: Body Control Module C
+
+===END BCMC DTC None===
+
+===SODR DTC None===
+Successful DTC reading, no error codes found
+
+Module: Side Obstacle Detection Control Module - Right
+
+===END SODR DTC None===
+
+===SODL DTC None===
+Successful DTC reading, no error codes found
+
+Module: Side Obstacle Detection Control Module - Left
+
+===END SODL DTC None===
+
+===OCS DTC None===
+Successful DTC reading, no error codes found
+
+Module: Occupant Classification System Module
+
+===END OCS DTC None===
+
+===C-CM DTC None===
+Successful DTC reading, no error codes found
+
+Module: Cruise-Control Module
+
+===END C-CM DTC None===
+
+===ABS DTC None===
+Successful DTC reading, no error codes found
+
+Module: Antilock braking system
+
+===END ABS DTC None===
+
+===TCU DTC None===
+Successful DTC reading, no error codes found
+
+Module: Telematic Control Unit Module
+
+===END TCU DTC None===
+
+===RCM DTC None===
+Successful DTC reading, no error codes found
+
+Module: Restraint Control Module
+
+===END RCM DTC None===
+
+===HVAC DTC None===
+Successful DTC reading, no error codes found
+
+Module: Heating Ventilation Air Conditioning
+
+===END HVAC DTC None===
+
+===GSM DTC P1753:00-28===
+Code: P1753 - Gear Shift Position Sensor Alignment
+
+Status (-28):
+ - Previously Set DTC - Not Present at Time of Request
+ - Malfunction Indicator Lamp is Off for this DTC
+
+Module: Gear Shift Module
+
+===END GSM DTC P1753:00-28===
+
+===PSCM DTC None===
+Successful DTC reading, no error codes found
+
+Module: Power Steering Control Module
+
+===END PSCM DTC None===
+
+===ACM DTC None===
+Successful DTC reading, no error codes found
+
+Module: Audio Control Module
+
+===END ACM DTC None===
+
+===SCCM DTC None===
+Successful DTC reading, no error codes found
+
+Module: Steering Column Control Module
+
+===END SCCM DTC None===
+
+===IPC DTC None===
+Successful DTC reading, no error codes found
+
+Module: Instrument Panel Control Module
+
+===END IPC DTC None===
+
+===GWM DTC None===
+Successful DTC reading, no error codes found
+
+Module: Gateway Module A
+
+===END GWM DTC None===
+
+===IPMA DTC None===
+Successful DTC reading, no error codes found
+
+Module: Image Processing Module A
+
+===END IPMA DTC None===
+

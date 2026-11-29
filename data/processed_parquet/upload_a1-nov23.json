@@ -1,0 +1,16 @@
+{
+  "session_id": "upload_a1-nov23",
+  "created_at": "2026-11-23T23:31:36.553931+00:00",
+  "rows": 3199,
+  "duration_seconds": 799.5,
+  "start_pack_temp_c": 10.0,
+  "end_pack_temp_c": 17.0,
+  "mean_ambient_temp_c": 5.7,
+  "min_12v_v": 12.9,
+  "max_cell_delta_mv": 430.0,
+  "avg_cell_delta_mv": 190.1,
+  "max_internal_resistance_mohm": 421.5,
+  "avg_internal_resistance_mohm": 171.2,
+  "flag_12v_brownout": false,
+  "flag_cell_imbalance": true
+}

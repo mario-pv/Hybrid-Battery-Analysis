@@ -1,14 +1,4 @@
-"""End-to-End Pipeline & Diagnostic Demo Runner.
-
-Executes Stages 1 through 6:
-1. Generates realistic raw FORScan CSV files with semicolon delimiters and 2-line headers.
-2. Ingests and standardizes columns using config/pid_schema.json.
-3. Aligns multi-module timestamps onto a uniform 250 ms (4 Hz) clock grid with bounded ffill.
-4. Computes electrochemical and thermal physics features (cell delta, R_int, soak state).
-5. Persists drive sessions to compressed Parquet with embedded indexing metadata.
-6. Evaluates deterministic ECU rules and runs ML temperature-conditioned root-cause isolation.
-7. Prints executive diagnostic reports.
-"""
+"""End-to-end pipeline demo runner for the Hybrid Battery Fault Isolator."""
 
 from __future__ import annotations
 
@@ -16,7 +6,6 @@ import logging
 from pathlib import Path
 import sys
 
-# Ensure root in path
 PROJECT_ROOT = Path(__file__).resolve().parent
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
@@ -45,33 +34,26 @@ def run_pipeline_on_file(
     rules: RuleEvaluator,
     ml: MLFaultIsolator,
 ) -> None:
-    """Executes stages 1-6 on a single raw FORScan CSV file."""
+    """Runs ingestion, alignment, feature extraction, and diagnostics on a FORScan CSV."""
     logger.info("================================================================================")
     logger.info("Processing Session: %s", session_id)
     logger.info("Raw Input File: %s", file_path)
     logger.info("================================================================================")
 
-    # Stage 1 & 2: Parse raw CSV & map units/schema
     raw_df = parser.parse_file(file_path)
     logger.info("Stage 1 & 2 Complete: Ingested %d raw rows across 4 CAN modules", len(raw_df))
 
-    # Stage 3: Time-Grid Alignment (250 ms)
     aligned_df = aligner.align(raw_df)
     logger.info("Stage 3 Complete: Aligned onto uniform 250ms grid (%d rows)", len(aligned_df))
 
-    # Stage 4: Physics Feature Calculation
     featured_df = builder.compute_features(aligned_df)
     logger.info("Stage 4 Complete: Computed cell spread, internal resistance, and drive states")
 
-    # Stage 5: Parquet Storage
     parquet_path = storage.save_session(featured_df, session_id=session_id)
     logger.info("Stage 5 Complete: Persisted session Parquet to %s", parquet_path)
 
-    # Stage 6: Deterministic Rules & ML Inference
     rule_results = rules.evaluate(featured_df)
     ml_results = ml.predict(featured_df)
-
-    # Format Executive Diagnosis Report
     report = DiagnosticReportGenerator.generate(rule_results, ml_results, session_id=session_id)
 
     print("\n" + "=" * 70)
@@ -102,10 +84,7 @@ def main():
     rules = RuleEvaluator()
     ml = MLFaultIsolator()
 
-    # -------------------------------------------------------------------------
-    # Scenario A: The Real-World 20°F (-6°C) Morning 12V BMS Wake-Up Sag
-    # (Matches user's exact specification)
-    # -------------------------------------------------------------------------
+    # Scenario A: 20 F (-6 C) cold morning with 12V BMS wake-up sag
     logger.info("Generating Scenario A: 20°F Morning 12V Wake-up Drop & Cold HV Impedance...")
     base_cold = generator.generate_drive(
         duration_minutes=30.0,
@@ -126,9 +105,7 @@ def main():
 
     run_pipeline_on_file(csv_a, "cold_morning_12v_wake_up", parser, aligner, builder, storage, rules, ml)
 
-    # -------------------------------------------------------------------------
-    # Scenario B: True Hardware High-Voltage Cell Degradation Failure
-    # -------------------------------------------------------------------------
+    # Scenario B: High-voltage cell degradation
     logger.info("Generating Scenario B: High-Voltage Defective Cell Group Failure...")
     base_hw = generator.generate_drive(
         duration_minutes=25.0,
@@ -138,6 +115,7 @@ def main():
     drive_hw, _ = injector.inject_cell_imbalance_failure(
         base_hw,
         degraded_cell_resistance_increase_ohm=0.0022,
+        capacity_fade_pct=95.0,
     )
     csv_b = generator.export_forscan_csv(
         drive_hw,
@@ -148,9 +126,7 @@ def main():
 
     run_pipeline_on_file(csv_b, "hv_cell_group_degradation", parser, aligner, builder, storage, rules, ml)
 
-    # -------------------------------------------------------------------------
-    # Scenario C: Completely Healthy Warm Drive
-    # -------------------------------------------------------------------------
+    # Scenario C: Healthy warm baseline
     logger.info("Generating Scenario C: Baseline Healthy Warm Drive...")
     drive_healthy = generator.generate_drive(
         duration_minutes=20.0,

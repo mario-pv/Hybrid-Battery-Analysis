@@ -1,0 +1,17 @@
+{
+  "session_id": "upload_drive_20261115_hv_cell_failure_c0aa4413810c49db86153fafbe374649",
+  "created_at": "2026-11-24T19:12:52.961146+00:00",
+  "rows": 6001,
+  "duration_seconds": 1500.0,
+  "start_pack_temp_c": 18.0,
+  "end_pack_temp_c": 19.4,
+  "mean_ambient_temp_c": 18.0,
+  "min_12v_v": 11.98,
+  "max_cell_delta_mv": 156.4,
+  "avg_cell_delta_mv": 88.2,
+  "max_internal_resistance_mohm": 118.1,
+  "avg_internal_resistance_mohm": 117.1,
+  "flag_12v_brownout": false,
+  "flag_cell_imbalance": true,
+  "source_filename": "drive_20261115_hv_cell_failure.csv"
+}

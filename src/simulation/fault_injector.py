@@ -1,13 +1,7 @@
-"""Synthetic Fault Injection Engine (Stage 3 Simulation).
+"""Synthetic fault injector for testing diagnostic edge cases.
 
-Injects realistic failure modes into baseline HEV drive cycles:
-1. 12V BMS Wake-Up Brownout: 12V battery dips below stability floor (11.1V)
-   during initial key-on boot before DC-DC engages, causing false BECM DTCs.
-2. Cold-Soak HV Impedance Sag: High ohmic resistance at sub-zero temperatures
-   with symmetric cell voltages (normal physics, self-resolving with thermal warmup).
-3. Defective Cell Group Degradation: Genuine lithium-ion hardware failure where
-   a weak cell group sags under load (dV > 60-120 mV) regardless of pack temperature.
-4. Contactor / Interlock Fault: Contactor opens or chatters under load.
+Supports 12V key-on brownouts, symmetrical cold-soak impedance sag,
+weak/degraded HV cell groups, and combined cold-weather scenarios.
 """
 
 from __future__ import annotations
@@ -92,8 +86,9 @@ class FaultInjector:
         extra_sag_v = (i_pack * (0.120 * (cold_scale - 1.0)))
 
         out["hv_pack_v"] = np.round(out["hv_pack_v"] - extra_sag_v, 2)
-        # Symmetrical cell drop across all 75 cells -> cell delta remains small
-        extra_cell_drop = extra_sag_v / 75.0
+        # Symmetrical cell drop across all 60 cells -> cell delta remains small
+        cell_count = self.profile.get("high_voltage_battery", {}).get("cell_count_series", 60)
+        extra_cell_drop = extra_sag_v / float(cell_count)
         out["hv_cell_v_max"] = np.round(out["hv_cell_v_max"] - extra_cell_drop, 4)
         out["hv_cell_v_min"] = np.round(out["hv_cell_v_min"] - extra_cell_drop, 4)
 
@@ -111,7 +106,7 @@ class FaultInjector:
         self,
         df: pd.DataFrame,
         degraded_cell_resistance_increase_ohm: float = 0.0022,  # 2.2 mOhm extra on single cell
-        capacity_fade_pct: float = 15.0,
+        capacity_fade_pct: float = 95.0,  # 95 mV resting offset -> steady-state delta > 100 mV critical threshold
     ) -> Tuple[pd.DataFrame, Dict[str, Any]]:
         """Simulates genuine hardware failure: a weak / high-resistance cell group.
 
@@ -146,12 +141,7 @@ class FaultInjector:
         ambient_c: float = -6.0,
         dip_voltage_v: float = 11.1,
     ) -> Tuple[pd.DataFrame, Dict[str, Any]]:
-        """Injects the exact scenario described in the user prompt:
-
-        2-hour drive on a 20 deg F (-6 deg C) morning:
-        12V battery drops to 11.1V during key-on wake-up, HV pack has cold impedance
-        which normalizes as it warms up to +14 deg C, with cell delta holding at 12 mV.
-        """
+        """Injects a combined cold-soak (-6 C) and 12V wake-up brownout scenario."""
         df1, meta_cold = self.inject_cold_soak_sag(df, start_ambient_c=ambient_c)
         df2, meta_12v = self.inject_12v_wakeup_brownout(df1, dip_voltage_v=dip_voltage_v)
 

@@ -14,19 +14,18 @@ from __future__ import annotations
 import io
 import json
 import logging
+import re
+from uuid import uuid4
 from pathlib import Path
 import sys
 from typing import Any, Dict, List, Optional
 
-# Ensure project root is in path
 PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
-from fastapi import FastAPI, File, HTTPException, UploadFile
+from fastapi import FastAPI, File, HTTPException, UploadFile, Query
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse, JSONResponse
-from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 import numpy as np
 import pandas as pd
@@ -50,7 +49,6 @@ app = FastAPI(
     version="1.0.0",
 )
 
-# Enable CORS for external React / Vite frontends (e.g. running on localhost:5173 or localhost:3000)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
@@ -59,7 +57,6 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# Core pipeline singletons
 parser = FORScanParser()
 aligner = TimeGridAligner()
 builder = PhysicsFeatureBuilder()
@@ -106,31 +103,63 @@ def list_sessions() -> List[Dict[str, Any]]:
 
 
 @app.get("/api/telemetry/{session_id}")
-def get_telemetry(session_id: str, max_points: int = 500) -> Dict[str, Any]:
+def get_telemetry(session_id: str, max_points: int = Query(500, ge=2, le=100000)) -> Dict[str, Any]:
     """Returns aligned time-series points formatted for React charts.
 
-    Downsamples long sessions to max_points using uniform sampling for fast UI rendering.
+    Downsamples long sessions using extremum-preserving smart sampling so critical
+    transients (12V wake-up sag, peak cell spread spikes, peak resistance) are always
+    preserved at exact fidelity without smoothing or skipping.
     """
     try:
         df, meta = storage.load_session(session_id)
     except FileNotFoundError:
         raise HTTPException(status_code=404, detail=f"Session '{session_id}' not found")
 
+    # Recompute derived values without overwriting the original saved session.
+    df = builder.compute_features(df).reset_index(drop=True)
+    fresh_meta = storage.compute_session_metadata(df, session_id)
+    meta = {**meta, **{k: v for k, v in fresh_meta.items() if k != "created_at"}}
     n = len(df)
     if n > max_points:
-        step = max(1, n // max_points)
-        sampled_df = df.iloc[::step].copy()
+        critical_indices = {0, n - 1}
+
+        # Preserve full startup window (first 20 s) so key-on 12V wake-up transients aren't smoothed away
+        if "timestamp_s" in df.columns:
+            startup_idx = df.index[(df["timestamp_s"] - df["timestamp_s"].min()) <= 20.0].tolist()
+            critical_indices.update(startup_idx)
+
+        # Preserve exact min/max rows so plotted peaks match KPI card values
+        for col in ["v_12v_battery", "hv_cell_delta_mv", "hv_pack_current_a", "hv_internal_resistance_mohm", "hv_pack_temp_c"]:
+            if col in df.columns and df[col].notna().any():
+                critical_indices.add(df[col].idxmin())
+                critical_indices.add(df[col].idxmax())
+                # Keep gap boundaries so charts don't interpolate across telemetry dropouts
+                missing = df[col].isna().to_numpy()
+                edges = np.flatnonzero(missing[1:] != missing[:-1])
+                critical_indices.update(edges.tolist())
+                critical_indices.update((edges + 1).tolist())
+
+        remaining_indices = [i for i in df.index if i not in critical_indices]
+        needed_points = max(0, max_points - len(critical_indices))
+        if len(remaining_indices) > needed_points:
+            positions = np.linspace(0, len(remaining_indices) - 1, needed_points, dtype=int)
+            sampled_remaining = [remaining_indices[i] for i in positions]
+        else:
+            sampled_remaining = remaining_indices
+
+        all_selected = sorted(list(critical_indices) + list(sampled_remaining))
+        sampled_df = df.loc[all_selected].copy()
     else:
         sampled_df = df.copy()
 
-    # Replace NaNs with None for valid JSON serialization
-    clean_records = sampled_df.replace({np.nan: None}).to_dict(orient="records")
+    clean_records = sampled_df.replace({np.nan: None, np.inf: None, -np.inf: None}).to_dict(orient="records")
 
     return {
         "session_id": session_id,
         "metadata": meta,
         "total_points": n,
         "returned_points": len(clean_records),
+        "sampling_note": "Point budget is soft: startup, extrema, endpoints and missing-data boundaries are preserved. Diagnosis uses all rows.",
         "data": clean_records,
     }
 
@@ -146,7 +175,7 @@ def run_diagnosis(session_id: str) -> Dict[str, Any]:
     except FileNotFoundError:
         raise HTTPException(status_code=404, detail=f"Session '{session_id}' not found")
 
-    # Evaluate rules and ML
+    df = builder.compute_features(df)
     rule_results = rules.evaluate(df)
     ml_results = ml.predict(df)
     report = DiagnosticReportGenerator.generate(rule_results, ml_results, session_id=session_id)
@@ -155,6 +184,8 @@ def run_diagnosis(session_id: str) -> Dict[str, Any]:
         "session_id": session_id,
         "summary": report["summary_line"],
         "confidence_pct": report["confidence_pct"],
+        "ml_confidence_pct": report["ml_confidence_pct"],
+        "ml_diagnosis_label": report["ml_diagnosis_label"],
         "diagnosis_label": report["diagnosis_label"],
         "v_12v_system": rule_results["v_12v_system"],
         "hv_battery_pack": rule_results["hv_battery_pack"],
@@ -185,10 +216,17 @@ def simulate_drive(req: SimulationRequest) -> Dict[str, Any]:
             ambient_temp_c=18.0,
             initial_12v_battery_v=12.5,
         )
+        # Mix severity: ~half the runs are a red severe pack, half a yellow
+        # warning-level (probable minor imbalance) pack.
+        rng = np.random.default_rng()
+        if rng.random() < 0.5:
+            r_extra, fade, tag = rng.uniform(0.0018, 0.0028), rng.uniform(80.0, 110.0), "severe"
+        else:
+            r_extra, fade, tag = rng.uniform(0.0008, 0.0015), rng.uniform(28.0, 40.0), "warning"
         drive_df, meta_fault = injector.inject_cell_imbalance_failure(
-            base_drive, degraded_cell_resistance_increase_ohm=0.0022
+            base_drive, degraded_cell_resistance_increase_ohm=float(r_extra), capacity_fade_pct=float(fade)
         )
-        session_id = f"sim_cell_failure_{int(pd.Timestamp.now().timestamp())}"
+        session_id = f"sim_cell_{tag}_{int(pd.Timestamp.now().timestamp())}"
 
     elif req.scenario == "healthy_warm":
         drive_df = generator.generate_drive(
@@ -198,7 +236,7 @@ def simulate_drive(req: SimulationRequest) -> Dict[str, Any]:
         )
         session_id = f"sim_healthy_warm_{int(pd.Timestamp.now().timestamp())}"
 
-    else:  # Custom
+    else:
         drive_df = generator.generate_drive(
             duration_minutes=req.duration_minutes,
             ambient_temp_c=req.ambient_temp_c,
@@ -212,14 +250,11 @@ def simulate_drive(req: SimulationRequest) -> Dict[str, Any]:
             drive_df, _ = injector.inject_cold_soak_sag(drive_df, start_ambient_c=req.ambient_temp_c)
         session_id = f"sim_custom_{int(pd.Timestamp.now().timestamp())}"
 
-    # Ingestion & Alignment
     aligned_df = aligner.align(drive_df)
     featured_df = builder.compute_features(aligned_df)
 
-    # Persist
     storage.save_session(featured_df, session_id=session_id)
 
-    # Auto-diagnose
     rule_results = rules.evaluate(featured_df)
     ml_results = ml.predict(featured_df)
     report = DiagnosticReportGenerator.generate(rule_results, ml_results, session_id=session_id)
@@ -231,6 +266,8 @@ def simulate_drive(req: SimulationRequest) -> Dict[str, Any]:
         "diagnosis": {
             "summary": report["summary_line"],
             "confidence_pct": report["confidence_pct"],
+            "ml_confidence_pct": report["ml_confidence_pct"],
+            "ml_diagnosis_label": report["ml_diagnosis_label"],
             "diagnosis_label": report["diagnosis_label"],
             "v_12v_system": rule_results["v_12v_system"],
             "hv_battery_pack": rule_results["hv_battery_pack"],
@@ -243,29 +280,30 @@ def simulate_drive(req: SimulationRequest) -> Dict[str, Any]:
 @app.post("/api/upload")
 async def upload_csv(file: UploadFile = File(...)) -> Dict[str, Any]:
     """Uploads a raw FORScan CSV file, processes through pipeline, and saves as session."""
-    if not file.filename.endswith((".csv", ".txt")):
+    filename = Path((file.filename or "").replace("\\", "/")).name
+    if not filename.lower().endswith((".csv", ".txt")):
         raise HTTPException(status_code=400, detail="Uploaded file must be a .csv or .txt FORScan log")
 
     contents = await file.read()
     temp_dir = PROJECT_ROOT / "data" / "raw_csv"
     temp_dir.mkdir(parents=True, exist_ok=True)
-    temp_path = temp_dir / f"upload_{int(pd.Timestamp.now().timestamp())}_{file.filename}"
+    upload_id = uuid4().hex
+    safe_name = re.sub(r"[^\w. -]", "_", filename)
+    temp_path = temp_dir / f"upload_{upload_id}_{safe_name}"
 
     with open(temp_path, "wb") as f:
         f.write(contents)
 
-    # Process through pipeline
     try:
         raw_df = parser.parse_file(temp_path)
         aligned_df = aligner.align(raw_df)
         featured_df = builder.compute_features(aligned_df)
-        session_id = f"upload_{Path(file.filename).stem}"
-        storage.save_session(featured_df, session_id=session_id)
+        session_id = f"upload_{Path(safe_name).stem}_{upload_id}"
+        storage.save_session(featured_df, session_id=session_id, custom_metadata={"source_filename": filename})
     except Exception as e:
         logger.error("Failed to parse uploaded log: %s", e)
         raise HTTPException(status_code=422, detail=f"Failed to parse FORScan log: {str(e)}")
 
-    # Diagnose
     rule_results = rules.evaluate(featured_df)
     ml_results = ml.predict(featured_df)
     report = DiagnosticReportGenerator.generate(rule_results, ml_results, session_id=session_id)
@@ -277,6 +315,8 @@ async def upload_csv(file: UploadFile = File(...)) -> Dict[str, Any]:
         "diagnosis": {
             "summary": report["summary_line"],
             "confidence_pct": report["confidence_pct"],
+            "ml_confidence_pct": report["ml_confidence_pct"],
+            "ml_diagnosis_label": report["ml_diagnosis_label"],
             "diagnosis_label": report["diagnosis_label"],
             "v_12v_system": rule_results["v_12v_system"],
             "hv_battery_pack": rule_results["hv_battery_pack"],
@@ -286,14 +326,12 @@ async def upload_csv(file: UploadFile = File(...)) -> Dict[str, Any]:
     }
 
 
-# Serve React static assets
-STATIC_DIR = Path(__file__).resolve().parent / "static"
-if STATIC_DIR.exists():
-    app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
-
-    @app.get("/")
-    def serve_frontend():
-        index_file = STATIC_DIR / "index.html"
-        if index_file.exists():
-            return FileResponse(index_file)
-        return JSONResponse({"message": "React frontend index.html not yet built"})
+@app.get("/")
+def api_root() -> Dict[str, str]:
+    """API root index pointing to interactive docs and health status."""
+    return {
+        "service": "Hybrid Battery Fault Isolator API",
+        "status": "healthy",
+        "docs": "/docs",
+        "health": "/api/health",
+    }

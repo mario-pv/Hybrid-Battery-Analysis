@@ -1,0 +1,17 @@
+{
+  "session_id": "upload_c2-nov23_584f9a84c4ef47339e907f44624763ac",
+  "created_at": "2026-11-24T20:52:27.286449+00:00",
+  "rows": 457,
+  "duration_seconds": 114.0,
+  "start_pack_temp_c": 23.0,
+  "end_pack_temp_c": 24.0,
+  "mean_ambient_temp_c": 3.0,
+  "min_12v_v": 14.7,
+  "max_cell_delta_mv": 250.0,
+  "avg_cell_delta_mv": 31.6,
+  "max_internal_resistance_mohm": 354.2,
+  "avg_internal_resistance_mohm": 168.2,
+  "flag_12v_brownout": false,
+  "flag_cell_imbalance": true,
+  "source_filename": "c2-nov23.csv"
+}

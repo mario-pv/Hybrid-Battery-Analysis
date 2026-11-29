@@ -1,0 +1,16 @@
+{
+  "session_id": "sim_cell_warning_1795549455",
+  "created_at": "2026-11-24T19:44:15.595035+00:00",
+  "rows": 4801,
+  "duration_seconds": 1200.0,
+  "start_pack_temp_c": 18.0,
+  "end_pack_temp_c": 19.2,
+  "mean_ambient_temp_c": 18.0,
+  "min_12v_v": 11.9,
+  "max_cell_delta_mv": 117.5,
+  "avg_cell_delta_mv": 81.6,
+  "max_internal_resistance_mohm": 116.2,
+  "avg_internal_resistance_mohm": 115.9,
+  "flag_12v_brownout": false,
+  "flag_cell_imbalance": true
+}

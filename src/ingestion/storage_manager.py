@@ -1,9 +1,4 @@
-"""Partitioned Parquet Storage Manager (Stage 5).
-
-Persists processed vehicle drive sessions as compressed .parquet files
-with embedded metadata (start temp, duration, min 12V dip, max HV cell delta).
-Optimized for ultra-fast query and multi-session retrieval (<1s across 30 days of drives).
-"""
+"""Parquet session storage manager with embedded summary metadata sidecars."""
 
 from __future__ import annotations
 
@@ -29,40 +24,58 @@ class StorageManager:
         self.storage_dir = Path(storage_dir)
         self.storage_dir.mkdir(parents=True, exist_ok=True)
 
+    @staticmethod
+    def _first_valid(series: pd.Series, default: float) -> float:
+        valid = series.dropna()
+        return float(valid.iloc[0]) if not valid.empty else default
+
+    @staticmethod
+    def _last_valid(series: pd.Series, default: float) -> float:
+        valid = series.dropna()
+        return float(valid.iloc[-1]) if not valid.empty else default
+
     def compute_session_metadata(self, df: pd.DataFrame, session_id: str) -> Dict[str, Any]:
         """Calculates key summary statistics for high-level indexing."""
         duration_s = 0.0
         if "timestamp_s" in df.columns and len(df) > 1:
-            duration_s = float(df["timestamp_s"].iloc[-1] - df["timestamp_s"].iloc[0])
+            t_valid = df["timestamp_s"].dropna()
+            if len(t_valid) > 1:
+                duration_s = float(t_valid.iloc[-1] - t_valid.iloc[0])
 
-        min_12v = float(df["v_12v_battery"].min()) if "v_12v_battery" in df.columns else 12.6
-        max_cell_delta_mv = float(df["hv_cell_delta_mv"].max()) if "hv_cell_delta_mv" in df.columns else 0.0
-        avg_cell_delta_mv = float(df["hv_cell_delta_mv"].mean()) if "hv_cell_delta_mv" in df.columns else 0.0
-        
-        start_pack_t = float(df["hv_pack_temp_c"].iloc[0]) if "hv_pack_temp_c" in df.columns and len(df) > 0 else 20.0
-        end_pack_t = float(df["hv_pack_temp_c"].iloc[-1]) if "hv_pack_temp_c" in df.columns and len(df) > 0 else 20.0
-        ambient_t = float(df["ambient_temp_c"].mean()) if "ambient_temp_c" in df.columns else 20.0
+        def statistic(column, operation, digits=1):
+            values = pd.to_numeric(df[column], errors="coerce") if column in df else pd.Series(dtype=float)
+            values = values.replace([float("inf"), float("-inf")], float("nan")).dropna()
+            if values.empty:
+                return None
+            value = values.iloc[0] if operation == "first" else values.iloc[-1] if operation == "last" else getattr(values, operation)()
+            return round(float(value), digits)
 
-        max_mohm = float(df["hv_internal_resistance_mohm"].max()) if "hv_internal_resistance_mohm" in df.columns else 120.0
-        avg_mohm = float(df["hv_internal_resistance_mohm"].mean()) if "hv_internal_resistance_mohm" in df.columns else 120.0
+        min_12v = statistic("v_12v_battery", "min", 2)
+        max_cell_delta_mv = statistic("hv_cell_delta_mv", "max")
+        avg_cell_delta_mv = statistic("hv_cell_delta_mv", "mean")
+        start_pack_t = statistic("hv_pack_temp_c", "first")
+        end_pack_t = statistic("hv_pack_temp_c", "last")
+        ambient_t = statistic("ambient_temp_c", "mean")
+        max_mohm = statistic("hv_internal_resistance_mohm", "max")
+        avg_mohm = statistic("hv_internal_resistance_mohm", "mean")
 
-        # Suspect flag check
-        has_12v_brownout = min_12v < 11.5
-        has_cell_imbalance = max_cell_delta_mv >= 60.0
+        has_12v_brownout = min_12v is not None and min_12v < 11.5
+        # This is an unconditioned peak flag, not the diagnostic severity.
+        has_cell_imbalance = max_cell_delta_mv is not None and max_cell_delta_mv >= 60.0
 
         metadata = {
             "session_id": session_id,
             "created_at": datetime.datetime.now(datetime.timezone.utc).isoformat(),
             "rows": int(len(df)),
             "duration_seconds": round(duration_s, 2),
-            "start_pack_temp_c": round(start_pack_t, 1),
-            "end_pack_temp_c": round(end_pack_t, 1),
-            "mean_ambient_temp_c": round(ambient_t, 1),
-            "min_12v_v": round(min_12v, 2),
-            "max_cell_delta_mv": round(max_cell_delta_mv, 1),
-            "avg_cell_delta_mv": round(avg_cell_delta_mv, 1),
-            "max_internal_resistance_mohm": round(max_mohm, 1),
-            "avg_internal_resistance_mohm": round(avg_mohm, 1),
+            "start_pack_temp_c": start_pack_t,
+            "end_pack_temp_c": end_pack_t,
+            "mean_ambient_temp_c": ambient_t,
+            "min_12v_v": min_12v,
+            "max_cell_delta_mv": max_cell_delta_mv,
+            "avg_cell_delta_mv": avg_cell_delta_mv,
+            "max_internal_resistance_mohm": max_mohm,
+            "avg_internal_resistance_mohm": avg_mohm,
             "flag_12v_brownout": bool(has_12v_brownout),
             "flag_cell_imbalance": bool(has_cell_imbalance),
         }
@@ -82,20 +95,17 @@ class StorageManager:
         if custom_metadata:
             meta.update(custom_metadata)
 
-        # Build PyArrow table and embed custom metadata
         table = pa.Table.from_pandas(df)
         existing_meta = table.schema.metadata or {}
-        # PyArrow expects bytes for key/value in metadata
         encoded_meta = {
             **existing_meta,
-            b"session_metadata": json.dumps(meta).encode("utf-8")
+            b"session_metadata": json.dumps(meta).encode("utf-8"),
         }
         table = table.replace_schema_metadata(encoded_meta)
 
         out_path = self.storage_dir / f"{session_id}.parquet"
         pq.write_table(table, out_path, compression="snappy")
 
-        # Also write companion JSON sidecar for instant index reading without opening parquet
         sidecar_path = self.storage_dir / f"{session_id}.json"
         with open(sidecar_path, "w", encoding="utf-8") as f:
             json.dump(meta, f, indent=2)
@@ -122,7 +132,6 @@ class StorageManager:
         if table.schema.metadata and b"session_metadata" in table.schema.metadata:
             meta = json.loads(table.schema.metadata[b"session_metadata"].decode("utf-8"))
         else:
-            # Check sidecar
             sidecar = p.with_suffix(".json")
             if sidecar.exists():
                 with open(sidecar, "r", encoding="utf-8") as f:
@@ -142,7 +151,5 @@ class StorageManager:
             except Exception as e:
                 logger.warning("Failed to read metadata for %s: %s", sidecar, e)
 
-        # Sort by creation time descending
         sessions.sort(key=lambda x: x.get("created_at", ""), reverse=True)
         return sessions
-

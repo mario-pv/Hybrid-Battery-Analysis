@@ -1,0 +1,39 @@
+name: hybrid-battery-fault-isolator
+services:
+  backend:
+    build:
+      context: .
+      target: runtime
+    init: true
+    restart: unless-stopped
+    ports:
+      - "${BIND_IP:-127.0.0.1}:${BACKEND_PORT:-8000}:8000"
+    volumes:
+      - type: bind
+        source: ./data
+        target: /app/data
+    environment:
+      - ENVIRONMENT=${ENVIRONMENT:-production}
+      - LOG_LEVEL=${LOG_LEVEL:-INFO}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import json,urllib.request; d=json.load(urllib.request.urlopen('http://127.0.0.1:8000/api/health',timeout=5)); assert d['status']=='healthy' and d['ml_model_loaded'] and d['explainer_loaded']"]
+      interval: 10s
+      timeout: 10s
+      start_period: 30s
+      retries: 12
+  frontend:
+    build:
+      context: ./frontend
+    init: true
+    restart: unless-stopped
+    ports:
+      - "${BIND_IP:-127.0.0.1}:${FRONTEND_PORT:-5173}:8080"
+    depends_on:
+      backend:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/healthz"]
+      interval: 10s
+      timeout: 5s
+      start_period: 5s
+      retries: 6

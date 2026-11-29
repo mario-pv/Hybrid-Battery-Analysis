@@ -1,0 +1,326 @@
+===OBD2_PCM DTC P0402-P===
+Code: P0402 - EGR system excessive flow detected at idle
+
+Status (-50):
+ - Pending - malfunction is expected to be confirmed 
+
+Module: On Board Diagnostic II (PCM)
+
+Diagnostic Trouble Code details
+
+EGR system excessive flow detected at idle
+
+Suspect DPFE sensor.
+
+Leaky EGR valve seat.
+
+Plugged EGR or EVR Vent.
+
+Slow or Stuck EGR valve or EVR solenoid.
+
+Suspect PCM.
+
+This DTC may be caused by :
+
+===END OBD2_PCM DTC P0402-P===
+
+===SOBDMC DTC None===
+Successful DTC reading, no error codes found
+
+Module: Secondary OBD Control Module C
+
+===END SOBDMC DTC None===
+
+===BECM DTC P0B24:00-28===
+Code: P0B24 - Hybrid/EV Battery 'A' Voltage Unstable
+
+Status (-28):
+ - Previously Set DTC - Not Present at Time of Request
+ - Malfunction Indicator Lamp is Off for this DTC
+
+Module: Battery Energy Control Module
+
+ Freeze Frame  #1:
+-EVENT_TIME: 128068517 s (Mon Nov 23 03:29:34 2026) - Event time
+-TOTAL_DISTANCE: 317222 km - Total Distance
+-MODULE_VOLTAGE: 12.5 V - Control Module Voltage
+-BAT_COOL_INLETTEMP: 13 °C - Hybrid/EV Battery Coolant Inlet Temperature
+-POWRPCK_STATE: Like KOER - Power Pack Available  - Power Pack State
+-POWRPCK_STATE: Like KOER - Power Pack Available  - Power Pack State
+-VSS: 0.0 km/h - Vehicle Speed
+-RPM: 0 1/min - Engine Revolutions Per Minute
+-BATCURBECM: 0.72 A - Hybrid Battery Current
+-LEAK_RES_OVERALL: 0 Ω - Leakage Resistance (Overall)
+-H_BATT_CHAR: 11.33 % - Hybrid Battery State of Charge
+-BATT_CHAR [SOC]: 11.33 % - Battery Pack State of Charge (SOC)
+-VPWR: 12.53 V - Control Module Voltage
+-H_BATT_TEMP: 20 °C - Hybrid Battery Temperature
+-HVBAT_V: 211.68 V - High Voltage Battery Voltage
+-BAT_PACK_VOLT: 211.68 V - Hybrid Battery Pack Voltage
+-HEVVARCHAR: 13.86 % - Hybrid Battery Variation in State of Charge Between Battery Modules
+-HEV_BAT_AVG_V: 3.54 V - Hybrid Battery - Average Battery Module Voltage
+-HEV_BAT_MIN_V: 3.47 V - Hybrid Battery - Minimum Battery Module Voltage
+-HEV_BAT_VAR_V: 0.10 V - Hybrid Battery - Variation In Voltage Measurement Between Battery Modules
+-BATTAGEBECM: 49   - Battery Age in Months
+-PUTMR: 18 min - Time Since Module (ECU) Power Up Or Reset
+-HGH_FUSE_IP_STS: error  - High Voltage Fuse Input Status
+-FUCUTOFFINP: Enabled  - Fuel Cutoff Input Status
+-DISCONINP: Open  - Service Disconnect Input Status
+-CONREQCOM: Closed  - Vehicle Contactor Request Command
+-CONENASTAT: No Fault  - Contactor System Enable Fault Status
+-CONENAIND: Closed  - Contactor System Enable Output Indicated
+-CONENADEM: Open  - Contactor System Enable Output Demanded
+-SYS_ENB_IP_STS: error  - Contactor System Enable Input Status
+-VLTG_FLT_STUS: error  - Contactor Voltage Fault Status
+-BAT_PWROF_STUS: OK  - Battery Power Off Status
+-BATT_STE_CMND: error  - Battery Contactor State Command
+-MAINCONDEM: Closed  - Main Positive Contactor Output Demanded
+-MAINCONFLT: No Fault  - Main Positive Contactor Fault Status
+-MAINCONIND: Open  - Main Positive Contactor Output Indicated
+-MAINCONINP: Closed  - Main Positive Contactor Input Status
+-NEGCONDEM: Closed  - Negative Contactor Output Demanded
+-NEGCONFAULT: No Fault  - Negative Contactor Fault Status
+-NEGCONIND: Open  - Negative Contactor Output Indicated
+-NEGCONINP: Closed  - Negative Contactor Input Status
+-NEGVOLTSTAT: No Fault  - Negative Contactor Voltage Sensor Fault Status
+-POSVOLTSTAT: No Fault  - Positive Contactor Voltage Sensor Fault Status
+-POWSUSTINP: On  - Vehicle Power Sustain Input Status
+-PRE_CON_DEM: Open  - Precharge Contactor Output Demanded
+-PRECONIND: Open  - Precharge Contactor Output Indicated
+-PRECHR_FLT_STS: error  - Precharge Contactor Fault Status
+-PRECHR_IP_STUS: error  - Precharge Contactor Input Status
+-SHUTDOADEM: Off  - Rapid Shutdown 'A' Demanded
+-SHUTDOAIND: Off  - Rapid Shutdown 'A' Indicated
+-SHUTDOBDEM: Off  - Rapid Shutdown 'B' Demanded
+-SHUTDOBIND: Off  - Rapid Shutdown 'B' Indicated
+-VOLTINTINP: Closed  - High Voltage Interlock Input Status
+-NEG_VOLT_STAT: No Fault  - Negative Contactor Voltage Sensor Fault Status
+-NEG_CON_INP: Closed  - Negative Contactor Input Status
+-NEG_CON_FAULT: No Fault  - Negative Contactor Fault Status
+-NEG_CON_DEM: Closed  - Negative Contactor Output Demanded
+-MAIN_CON_INP: Closed  - Main Positive Contactor Input Status
+-MAIN_CON_FAULT: No Fault  - Main Positive Contactor Fault Status
+-MAIN_CON_DEM: Closed  - Main Positive Contactor Output Demanded
+-CON_REQ_COM: Closed  - Vehicle Contactor Request Command
+-CON_ENA_IND: Closed  - Contactor System Enable Output Indicated
+-POS_VOLT_STAT: No Fault  - Positive Contactor Voltage Sensor Fault Status
+-PRE_CON_DEM: Open  - Precharge Contactor Output Demanded
+-SHUTDO_A_DEM: Off  - Rapid Shutdown 'A' Demanded
+-VOLT_INT_INP: Closed  - High Voltage Interlock Input Status
+-POWER_SUST_INP: On  - Vehicle Power Sustain Input Status
+-NEG_CON_IND: Open  - Negative Contactor Output Indicated
+-MAIN_CON_IND: Open  - Main Positive Contactor Output Indicated
+-FUEL_CUTOFF-INP: Enabled  - Fuel Cutoff Input Status
+-CON_ENA_DEM: Open  - Contactor System Enable Output Demanded
+-PRE_CON_IND: Open  - Precharge Contactor Output Indicated
+-SHUTDO_B_DEM: Off  - Rapid Shutdown 'B' Demanded
+-IFC: 1E   - Internal Module Fail Code
+-HVBAT_LT_CO: 56900.0 A·h - Hybrid/EV Battery Pack Lifetime Charge Out (Throughput)
+-MIN_ECU_TEMP: 19 °C - Minimum Module Temperature
+-DELTA_ECU_TEMP: 2 °C - Delta Module Temperature
+===END BECM DTC P0B24:00-28===
+
+===PCM DTC P0402:00-64===
+Code: P0402 - EGR 'A' Flow Excessive Detected
+
+Status (-64):
+ - DTC Maturing - Intermittent at Time of Request
+ - Malfunction Indicator Lamp is Off for this DTC
+ - Test not complete
+
+Module: Powertrain Control Module
+
+ Freeze Frame  #1:
+
+ Freeze Frame  #2:
+-EVENT_TIME: 128119971 s (Mon Nov 23 17:47:09 2026) - Event time
+-TOTAL_DISTANCE: 317468 km - Total Distance
+-FUELSYS: OL - Drive  - Fuel System Status (Open/Closed Loop)
+-LOAD: 33.33 % - Calculated Load Value
+-ECT: 63 °C - Engine coolant temperature
+-SHRTFT1: 0.00 % - Short term fuel trim 1
+-LONGFT1: 10.16 % - Long term fuel trim 1
+-MAP: 32.0 kPa - Manifold absolute pressure sensor
+-RPM: 1172 1/min - Engine Revolutions Per Minute
+-VSS: 60.0 km/h - Vehicle Speed
+-SPARKADV: 22.50 ° - Spark Advance
+-IAT: 14 °C - Intake Air Temperature
+-RUNTM: 1059 s - Time Since Engine Start
+-EVAP_PCT: 0.00 % - Commanded Evaporative Purge
+-FLI: 5.88 % - Fuel Level
+-BARO: 99.0 kPa - Barometric pressure
+-VPWR: 14.83 V - Control Module Voltage
+-TP_REL: 0.78 % - Relative Throttle Position
+-TAC_PCT: 1.18 % - Commanded Throttle Actuator Control
+-EVAP_VP: -28.2 kPa - Evaporative System Vapor Pressure
+===END PCM DTC P0402:00-64===
+
+===APIM DTC None===
+Successful DTC reading, no error codes found
+
+Module: Accessory Protocol Interface Module
+
+===END APIM DTC None===
+
+===ACCM DTC None===
+Successful DTC reading, no error codes found
+
+Module: Air Conditioning Control Module
+
+===END ACCM DTC None===
+
+===PACM DTC None===
+Successful DTC reading, no error codes found
+
+Module: Pedestrian Alert Control Module
+
+===END PACM DTC None===
+
+===DCDC DTC None===
+Successful DTC reading, no error codes found
+
+Module: DC to DC Converter Control Module
+
+===END DCDC DTC None===
+
+===BdyCM DTC B1218:00-0A===
+Code: B1218 - Transmitter Identification Code
+
+Status (-0A):
+ - DTC Present at Time of Request
+ - Malfunction Indicator Lamp is Off for this DTC
+
+Module: Body Control Module
+
+===END BdyCM DTC B1218:00-0A===
+
+===BECMB DTC None===
+Successful DTC reading, no error codes found
+
+Module: Battery Energy Control Module B
+
+===END BECMB DTC None===
+
+===AWD DTC None===
+Successful DTC reading, no error codes found
+
+Module: All Wheel Drive Module
+
+===END AWD DTC None===
+
+===BCMC DTC None===
+Successful DTC reading, no error codes found
+
+Module: Body Control Module C
+
+===END BCMC DTC None===
+
+===SODR DTC None===
+Successful DTC reading, no error codes found
+
+Module: Side Obstacle Detection Control Module - Right
+
+===END SODR DTC None===
+
+===SODL DTC None===
+Successful DTC reading, no error codes found
+
+Module: Side Obstacle Detection Control Module - Left
+
+===END SODL DTC None===
+
+===OCS DTC None===
+Successful DTC reading, no error codes found
+
+Module: Occupant Classification System Module
+
+===END OCS DTC None===
+
+===C-CM DTC None===
+Successful DTC reading, no error codes found
+
+Module: Cruise-Control Module
+
+===END C-CM DTC None===
+
+===ABS DTC None===
+Successful DTC reading, no error codes found
+
+Module: Antilock braking system
+
+===END ABS DTC None===
+
+===TCU DTC None===
+Successful DTC reading, no error codes found
+
+Module: Telematic Control Unit Module
+
+===END TCU DTC None===
+
+===RCM DTC None===
+Successful DTC reading, no error codes found
+
+Module: Restraint Control Module
+
+===END RCM DTC None===
+
+===HVAC DTC None===
+Successful DTC reading, no error codes found
+
+Module: Heating Ventilation Air Conditioning
+
+===END HVAC DTC None===
+
+===GSM DTC P1753:00-28===
+Code: P1753 - Gear Shift Position Sensor Alignment
+
+Status (-28):
+ - Previously Set DTC - Not Present at Time of Request
+ - Malfunction Indicator Lamp is Off for this DTC
+
+Module: Gear Shift Module
+
+===END GSM DTC P1753:00-28===
+
+===PSCM DTC None===
+Successful DTC reading, no error codes found
+
+Module: Power Steering Control Module
+
+===END PSCM DTC None===
+
+===ACM DTC None===
+Successful DTC reading, no error codes found
+
+Module: Audio Control Module
+
+===END ACM DTC None===
+
+===SCCM DTC None===
+Successful DTC reading, no error codes found
+
+Module: Steering Column Control Module
+
+===END SCCM DTC None===
+
+===IPC DTC None===
+Successful DTC reading, no error codes found
+
+Module: Instrument Panel Control Module
+
+===END IPC DTC None===
+
+===GWM DTC None===
+Successful DTC reading, no error codes found
+
+Module: Gateway Module A
+
+===END GWM DTC None===
+
+===IPMA DTC None===
+Successful DTC reading, no error codes found
+
+Module: Image Processing Module A
+
+===END IPMA DTC None===
+
