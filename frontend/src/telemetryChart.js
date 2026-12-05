@@ -18,6 +18,8 @@ export function buildTelemetryConfig({
   secondaryColor,
   secondaryUnit,
   sparse = false,
+  xMin,
+  xMax,
 }) {
     const datasets = [
       {
@@ -83,9 +85,9 @@ export function buildTelemetryConfig({
       dataset.tension = 0;
     }
     if (sparse) {
-      // Sparse series (R_int is only estimated at load transients): show each
-      // estimate as a point and join consecutive estimates so the trend is visible.
-      Object.assign(datasets[0], { pointRadius: 2.5, pointHoverRadius: 4, pointBackgroundColor: color, spanGaps: true, fill: false });
+      // Resistance is estimated only at load transients: show estimates as points,
+      // without implying a continuous interpolated trace between them.
+      Object.assign(datasets[0], { pointRadius: 2.5, pointHoverRadius: 4, pointBackgroundColor: color, showLine: false, spanGaps: false, fill: false });
     }
 
     return {
@@ -125,6 +127,8 @@ export function buildTelemetryConfig({
             grid: { color: '#334155' },
             ticks: { color: '#64748B', maxTicksLimit: 8 },
             title: { display: true, text: 'Time (s)', color: '#64748B', font: { size: 11 } },
+            ...(Number.isFinite(xMin) ? { min: xMin } : {}),
+            ...(Number.isFinite(xMax) ? { max: xMax } : {}),
           },
           y: {
             grid: { color: '#334155' },

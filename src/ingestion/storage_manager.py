@@ -18,6 +18,8 @@ logger = logging.getLogger(__name__)
 class StorageManager:
     """Manages Parquet-based persistence of processed HEV time-series drive logs."""
 
+    METADATA_VERSION = 1
+
     def __init__(self, storage_dir: Optional[str | Path] = None):
         if storage_dir is None:
             storage_dir = Path(__file__).resolve().parent.parent.parent / "data" / "processed_parquet"
@@ -64,6 +66,7 @@ class StorageManager:
         has_cell_imbalance = max_cell_delta_mv is not None and max_cell_delta_mv >= 60.0
 
         metadata = {
+            "metadata_version": self.METADATA_VERSION,
             "session_id": session_id,
             "created_at": datetime.datetime.now(datetime.timezone.utc).isoformat(),
             "rows": int(len(df)),
@@ -93,7 +96,8 @@ class StorageManager:
 
         meta = self.compute_session_metadata(df, session_id)
         if custom_metadata:
-            meta.update(custom_metadata)
+            # Callers may add descriptive labels, never replace authoritative stats.
+            meta.update({key: value for key, value in custom_metadata.items() if key not in meta and key != "file_path"})
 
         table = pa.Table.from_pandas(df)
         existing_meta = table.schema.metadata or {}
@@ -106,9 +110,8 @@ class StorageManager:
         out_path = self.storage_dir / f"{session_id}.parquet"
         pq.write_table(table, out_path, compression="snappy")
 
-        sidecar_path = self.storage_dir / f"{session_id}.json"
-        with open(sidecar_path, "w", encoding="utf-8") as f:
-            json.dump(meta, f, indent=2)
+        # Parquet metadata is authoritative. Remove the legacy JSON index sidecar.
+        (self.storage_dir / f"{session_id}.json").unlink(missing_ok=True)
 
         logger.info("Saved session %s (%d rows) to %s", session_id, len(df), out_path)
         return out_path
@@ -137,19 +140,44 @@ class StorageManager:
                 with open(sidecar, "r", encoding="utf-8") as f:
                     meta = json.load(f)
 
+        # Migrate legacy files lazily, while full telemetry data is already loaded.
+        if meta.get("metadata_version") != self.METADATA_VERSION:
+            meta = self.compute_session_metadata(df, p.stem)
+            self._write_embedded_metadata(p, meta)
+        p.with_suffix(".json").unlink(missing_ok=True)
+        meta.pop("file_path", None)
         return df, meta
 
+    @staticmethod
+    def _write_embedded_metadata(path: Path, metadata: Dict[str, Any]) -> None:
+        table = pq.read_table(path)
+        schema_metadata = dict(table.schema.metadata or {})
+        schema_metadata[b"session_metadata"] = json.dumps(metadata).encode("utf-8")
+        pq.write_table(table.replace_schema_metadata(schema_metadata), path, compression="snappy")
+
     def list_sessions(self) -> List[Dict[str, Any]]:
-        """Fast index scanning of all available saved sessions."""
+        """List sessions from authoritative Parquet metadata, repairing old files once."""
         sessions = []
-        for sidecar in self.storage_dir.glob("*.json"):
+        for parquet_path in self.storage_dir.glob("*.parquet"):
             try:
-                with open(sidecar, "r", encoding="utf-8") as f:
-                    meta = json.load(f)
-                    meta["file_path"] = str(sidecar.with_suffix(".parquet"))
-                    sessions.append(meta)
+                parquet_file = pq.ParquetFile(parquet_path)
+                raw_meta = (parquet_file.schema_arrow.metadata or {}).get(b"session_metadata")
+                try:
+                    parsed_meta = json.loads(raw_meta.decode("utf-8")) if raw_meta else {}
+                    meta = parsed_meta if isinstance(parsed_meta, dict) else {}
+                except (UnicodeDecodeError, json.JSONDecodeError):
+                    meta = {}
+                if (meta.get("metadata_version") != self.METADATA_VERSION
+                        or meta.get("rows") != parquet_file.metadata.num_rows):
+                    frame = parquet_file.read().to_pandas()
+                    meta = self.compute_session_metadata(frame, parquet_path.stem)
+                    self._write_embedded_metadata(parquet_path, meta)
+                legacy_sidecar = parquet_path.with_suffix(".json")
+                legacy_sidecar.unlink(missing_ok=True)
+                meta.pop("file_path", None)
+                sessions.append(meta)
             except Exception as e:
-                logger.warning("Failed to read metadata for %s: %s", sidecar, e)
+                logger.warning("Failed to read metadata for %s: %s", parquet_path, e)
 
         sessions.sort(key=lambda x: x.get("created_at", ""), reverse=True)
         return sessions

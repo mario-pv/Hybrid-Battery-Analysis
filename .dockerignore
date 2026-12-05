@@ -1,14 +1,30 @@
+# Python/build metadata
 .git
 .idea
+.vscode
 .venv
 venv
 **/__pycache__
 **/*.pyc
 .pytest_cache
+node_modules
+
+# Secrets: retain only the checked-in template
 .env
 .env.*
 !.env.example
+
+# Never send telemetry, uploads, generated sessions, or trained weights to build context
 data
-!data/models
-frontend
+*.joblib
+*.pkl
+*.pickle
+*.parquet
+*.sqlite
+*.sqlite3
+*.db
+
+# Local logs and generated source exports
+logs
 *.log
+release-snapshot-*/

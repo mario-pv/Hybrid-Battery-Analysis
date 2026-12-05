@@ -22,3 +22,21 @@ Thumbs.db
 Desktop.ini
 .DS_Store
 
+# Local secrets and runtime data (keep the checked-in example only)
+.env
+.env.*
+!.env.example
+data/
+logs/
+*.log
+*.joblib
+*.pkl
+*.pickle
+*.parquet
+*.sqlite
+*.sqlite3
+*.db
+
+# Generated release snapshots
+release-snapshot-*/
+

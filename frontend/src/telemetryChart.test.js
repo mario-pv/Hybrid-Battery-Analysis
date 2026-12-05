@@ -21,12 +21,13 @@ test('every chart dataset uses exact numeric x and gaps, on a linear axis', () =
   assert.notEqual(config.data.datasets.at(-1).borderColor.toUpperCase(), '#EF4444');
 });
 
-test('sparse series (R_int) draws visible points and joins estimates across gaps', () => {
+test('sparse resistance estimates draw points only, never an interpolated line', () => {
   const config = buildTelemetryConfig({
     labels: [0, 1, 2, 3], data: [null, 210, null, 260], color: '#A855F7', threshold: 320, sparse: true,
   });
-  const [rint, limit] = config.data.datasets;
-  assert.ok(rint.pointRadius > 0);
-  assert.equal(rint.spanGaps, true);
+  const [resistance, limit] = config.data.datasets;
+  assert.ok(resistance.pointRadius > 0);
+  assert.equal(resistance.showLine, false);
+  assert.equal(resistance.spanGaps, false);
   assert.equal(limit.spanGaps, false);
 });

@@ -1,0 +1,11 @@
+# Generated release snapshots are external; keep accidental in-tree copies out.
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.env
+.env.*
+!.env.example
+*.log
+/data/
+!/data/.gitkeep
+release-snapshot-*/

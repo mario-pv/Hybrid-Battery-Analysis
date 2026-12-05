@@ -22,17 +22,15 @@ logger = logging.getLogger(__name__)
 DIAGNOSTIC_CLASSES = [
     "HEALTHY_NOMINAL",
     "COLD_WEATHER_12V_BMS_WAKEUP_DROP",
-    "NORMAL_COLD_WEATHER_PHYSICS",
     "HIGH_VOLTAGE_BATTERY_PACK_DEGRADATION",
     "HIGH_VOLTAGE_BATTERY_PACK_FAILURE",
 ]
 
 CLASS_HUMAN_NAMES = {
-    "HEALTHY_NOMINAL": "Normal Operating Condition (All Systems Healthy)",
-    "COLD_WEATHER_12V_BMS_WAKEUP_DROP": "Cold-Weather 12V BMS Wake-Up Drop & Normal Cold HV Impedance",
-    "NORMAL_COLD_WEATHER_PHYSICS": "Normal Cold-Weather High-Voltage Battery Impedance",
-    "HIGH_VOLTAGE_BATTERY_PACK_DEGRADATION": "High-Voltage Battery Pack Early Degradation / Minor Imbalance",
-    "HIGH_VOLTAGE_BATTERY_PACK_FAILURE": "High-Voltage Battery Pack Cell Group Failure / Severe Imbalance",
+    "HEALTHY_NOMINAL": "Normal Operating Condition (No issues detected)",
+    "COLD_WEATHER_12V_BMS_WAKEUP_DROP": "Weak 12V Battery Readings at startup",
+    "HIGH_VOLTAGE_BATTERY_PACK_DEGRADATION": "Minor Imbalance Detected / Early Degradation",
+    "HIGH_VOLTAGE_BATTERY_PACK_FAILURE": "Severe Imbalance Detected / Evident Degradation",
 }
 
 
@@ -58,18 +56,17 @@ class MLFaultIsolator:
 
     def __init__(self, model_dir: Optional[str | Path] = None, force_retrain: bool = False):
         self.class_names = [
-            "Normal Operating Condition (All Systems Healthy)",
-            "Cold-Weather 12V BMS Wake-Up Drop & Normal Cold HV Impedance",
-            "Normal Cold-Weather High-Voltage Battery Impedance",
-            "High-Voltage Battery Pack Early Degradation / Minor Imbalance",
-            "High-Voltage Battery Pack Cell Group Failure / Severe Imbalance",
+            "Normal Operating Condition (No issues detected)",
+            "Weak 12V Battery Readings at startup",
+            "Minor Imbalance Detected / Early Degradation",
+            "Severe Imbalance Detected / Evident Degradation",
         ]
         if model_dir is None:
             model_dir = Path(__file__).resolve().parent.parent.parent / "data" / "models"
         self.model_dir = Path(model_dir)
         self.model_dir.mkdir(parents=True, exist_ok=True)
-        # v2: trained on simulated drives labelled by the deterministic rules.
-        self.model_path = self.model_dir / "rf_fault_isolator_v2.joblib"
+        # v3: 4-class model trained on simulated drives labelled by current deterministic rules.
+        self.model_path = self.model_dir / "rf_fault_isolator_v3.joblib"
         self.classifier: Optional[RandomForestClassifier] = None
         self.explainer: Optional[shap.TreeExplainer] = None
         self._ensure_trained_model(force_retrain=force_retrain)
@@ -235,7 +232,8 @@ class MLFaultIsolator:
                 start_t, temp_rec, amb_t, max_res, warm_res, cold_ratio
             ]
             X.append(feat_vec)
-            y.append(scenario)
+            label_map = {0: 0, 1: 1, 2: 0, 3: 2, 4: 3}
+            y.append(label_map[scenario])
 
         return np.array(X), np.array(y)
 
@@ -287,15 +285,13 @@ class MLFaultIsolator:
                 v12 = verdict["v_12v_system"]["status"]
                 feats = self.extract_features(df)
                 if hv == "CRITICAL_CELL_FAILURE":
-                    label = 4
-                elif hv == "EARLY_DEGRADATION":
                     label = 3
+                elif hv == "EARLY_DEGRADATION":
+                    label = 2
                 elif hv == "INSUFFICIENT_DATA":
                     continue
                 elif v12 in ("DEGRADED_WAKEUP_DIP", "CRITICAL_BROWNOUT"):
                     label = 1
-                elif hv == "HEALTHY_COLD_RECOVERED" or feats["start_pack_temp_c"] <= 2.0:
-                    label = 2
                 else:
                     label = 0
                 X.append([feats[k] for k in self.FEATURE_NAMES])
@@ -317,7 +313,7 @@ class MLFaultIsolator:
             except Exception as e:
                 logger.warning("Could not load cached model from %s (%s). Retraining...", self.model_path, e)
 
-        logger.info("Training Random Forest on rule-labelled simulated drives (5 diagnostic classes)...")
+        logger.info("Training Random Forest on rule-labelled simulated drives (4 diagnostic classes)...")
         X_train, y_train = self._generate_simulated_training_data(n_drives=self.TRAINING_DRIVES)
         
         clf = RandomForestClassifier(

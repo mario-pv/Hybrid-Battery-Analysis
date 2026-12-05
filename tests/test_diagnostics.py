@@ -141,8 +141,8 @@ def test_ml_isolator_model_persistence(tmp_path):
     ml2 = MLFaultIsolator(model_dir=model_dir)
     assert ml2.classifier is not None
     assert ml2.explainer is not None
-    assert ml2.classifier.n_classes_ == 5
-    assert len(ml2.class_names) == 5
+    assert ml2.classifier.n_classes_ == 4
+    assert len(ml2.class_names) == 4
 
 
 def test_rule_evaluator_borderline_early_degradation_steady_state():
@@ -249,6 +249,53 @@ def test_rule_evaluator_startup_spike_does_not_trigger_severe_if_median_healthy(
     assert res["rule_flags"]["has_hv_critical_cell_failure"] is False
     # A single startup glitch with a healthy median is not even a warning.
     assert res["hv_battery_pack"]["status"] == "HEALTHY_NOMINAL"
+
+
+def test_condition_c_requires_contiguous_observed_severe_coverage():
+    rules = RuleEvaluator()
+    sparse = pd.DataFrame({
+        "timestamp_s": [0.0, 60.0, 120.0],
+        "hv_cell_delta_mv": [120.0, 120.0, 120.0],
+        "hv_pack_current_a": [20.0, 20.0, 20.0],
+        "hv_pack_temp_c": [20.0, 20.0, 20.0],
+    })
+    result = rules.evaluate(sparse)["hv_battery_pack"]
+    assert result["severe_condition_c"] is False
+
+    continuous = pd.DataFrame({
+        "timestamp_s": np.arange(0.0, 61.0, 1.0),
+        "hv_cell_delta_mv": 120.0,
+        "hv_pack_current_a": 20.0,
+        "hv_pack_temp_c": 20.0,
+    })
+    result = rules.evaluate(continuous)["hv_battery_pack"]
+    assert result["severe_condition_c"] is True
+
+
+def test_12v_startup_window_is_relative_to_session_origin():
+    result = RuleEvaluator().evaluate(pd.DataFrame({
+        "timestamp_s": [100.0, 101.0, 102.0, 116.0],
+        "v_12v_battery": [12.4, 11.1, 14.1, 14.2],
+        "hv_cell_delta_mv": [15.0] * 4,
+    }))
+    assert result["rule_flags"]["has_12v_startup_dip"] is True
+    assert result["v_12v_system"]["startup_dip_v"] == 11.1
+
+
+def test_12v_without_observed_startup_voltage_is_unknown():
+    rules = RuleEvaluator()
+    missing = rules.evaluate(pd.DataFrame({"timestamp_s": [0.0, 1.0]}))["v_12v_system"]
+    assert missing["status"] == "UNKNOWN"
+    assert missing["min_voltage"] is None
+    assert missing["startup_dip_v"] is None
+
+    outside_window = rules.evaluate(pd.DataFrame({
+        "timestamp_s": [0.0, 20.0, 30.0], "v_12v_battery": [np.nan, 14.1, 14.2],
+        "hv_cell_delta_mv": [15.0, 15.0, 15.0],
+    }))["v_12v_system"]
+    assert outside_window["status"] == "UNKNOWN"
+    assert outside_window["min_voltage"] == 14.1
+    assert outside_window["startup_dip_v"] is None
 
 
 

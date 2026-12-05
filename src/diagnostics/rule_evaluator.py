@@ -233,9 +233,29 @@ class RuleEvaluator:
         condition_a = bool(enough_startup and startup_median is not None
                            and startup_median >= self.startup_delta_mv
                            and session_median is not None and session_median >= severe_mv)
-        # Condition C: whole-drive median meets the temperature-scaled severe limit over >=60s
-        condition_c = bool(session_median is not None and session_median >= severe_mv
-                           and session_duration >= self.sustained_min_duration_s)
+        # Condition C requires a sustained run of observed severe measurements;
+        # elapsed time between sparse endpoints is not evidence of coverage.
+        c_frame = pd.DataFrame({"time": times, "delta": delta}).dropna()
+        c_observed = c_frame.groupby("time", sort=False)["delta"].median()
+        c_times = c_observed.index.to_numpy(float)
+        c_values = c_observed.to_numpy(float)
+        c_start = c_last = None
+        condition_c = False
+        c_duration = 0.0
+        c_sample_count = 0
+        for pos, (time, value) in enumerate(zip(c_times, c_values)):
+            contiguous = (c_last is not None and 0 < time - c_times[c_last] <= self.max_evidence_gap_s)
+            if value < severe_mv or (c_start is not None and not contiguous):
+                c_start = None
+            if value >= severe_mv:
+                if c_start is None:
+                    c_start = pos
+                c_duration = float(time - c_times[c_start])
+                c_sample_count = pos - c_start + 1
+                if c_duration >= self.sustained_min_duration_s:
+                    condition_c = True
+                    break
+            c_last = pos
         startup_evidence = {
             "met": condition_a, "duration_s": startup_duration, "sample_count": int(len(startup)),
             "median_delta_mv": startup_median,
@@ -403,18 +423,34 @@ class RuleEvaluator:
         }
 
         # Check 12V wake-up bus stability during key-on boot
-        v_12v_info = {"status": "HEALTHY", "min_voltage": 12.6, "startup_dip_v": None, "details": ""}
-        if "v_12v_battery" in df.columns and df["v_12v_battery"].notna().any():
-            valid_12v = df["v_12v_battery"].dropna()
-            min_12v = float(valid_12v.min())
-            v_12v_info["min_voltage"] = round(min_12v, 2)
+        v_12v_info = {"status": "UNKNOWN", "min_voltage": None, "startup_dip_v": None,
+                       "details": "12V startup voltage was not observed; no startup verdict is available."}
+        if "v_12v_battery" in df.columns:
+            voltage = pd.to_numeric(df["v_12v_battery"], errors="coerce").astype(float)
+            voltage = voltage.where(np.isfinite(voltage))
+            if voltage.notna().any():
+                v_12v_info["min_voltage"] = round(float(voltage.min()), 2)
+                if "timestamp_s" in df.columns:
+                    t_col = pd.to_numeric(df["timestamp_s"], errors="coerce").astype(float)
+                    t_col = t_col.where(np.isfinite(t_col))
+                else:
+                    t_col = pd.Series(np.arange(len(df)) * 0.25, index=df.index, dtype=float)
+                origin = t_col.dropna().iloc[0] if t_col.notna().any() else None
+                startup_mask = ((t_col - origin).between(0, self.startup_window_s)
+                                if origin is not None else pd.Series(False, index=df.index))
+                startup_12v_series = voltage.loc[startup_mask].dropna()
+                if not startup_12v_series.empty:
+                    startup_min = float(startup_12v_series.min())
+                    v_12v_info["startup_dip_v"] = round(startup_min, 2)
+                else:
+                    startup_min = None
 
-            # Restrict startup dip check to first 15 s before DC-DC converter holds bus voltage
-            t_col = df["timestamp_s"] if "timestamp_s" in df.columns else pd.Series(np.arange(len(df)) * 0.25, index=df.index)
-            startup_mask = t_col <= 15.0
-            startup_12v_series = df.loc[startup_mask, "v_12v_battery"].dropna()
-            startup_min = float(startup_12v_series.min()) if not startup_12v_series.empty else min_12v
-            v_12v_info["startup_dip_v"] = round(startup_min, 2)
+            else:
+                startup_min = None
+        else:
+            startup_min = None
+
+        if startup_min is not None:
 
             if startup_min < self.v_12v_critical_v:
                 rule_flags["has_12v_critical_brownout"] = True

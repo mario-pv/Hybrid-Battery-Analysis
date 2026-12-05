@@ -7,7 +7,7 @@ services:
     init: true
     restart: unless-stopped
     ports:
-      - "${BIND_IP:-127.0.0.1}:${BACKEND_PORT:-8000}:8000"
+      - "127.0.0.1:${BACKEND_PORT:-8000}:8000"
     volumes:
       - type: bind
         source: ./data
@@ -15,11 +15,12 @@ services:
     environment:
       - ENVIRONMENT=${ENVIRONMENT:-production}
       - LOG_LEVEL=${LOG_LEVEL:-INFO}
+      - CORS_ALLOW_ORIGINS=${CORS_ALLOW_ORIGINS:-http://localhost:5173,http://127.0.0.1:5173}
     healthcheck:
       test: ["CMD", "python", "-c", "import json,urllib.request; d=json.load(urllib.request.urlopen('http://127.0.0.1:8000/api/health',timeout=5)); assert d['status']=='healthy' and d['ml_model_loaded'] and d['explainer_loaded']"]
       interval: 10s
       timeout: 10s
-      start_period: 30s
+      start_period: 5m
       retries: 12
   frontend:
     build:
@@ -27,7 +28,7 @@ services:
     init: true
     restart: unless-stopped
     ports:
-      - "${BIND_IP:-127.0.0.1}:${FRONTEND_PORT:-5173}:8080"
+      - "127.0.0.1:${FRONTEND_PORT:-5173}:8080"
     depends_on:
       backend:
         condition: service_healthy
